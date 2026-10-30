@@ -1,0 +1,46 @@
+STOCKFLOW - GIT LOCAL Y GITHUB
+
+ESTADO REAL
+Se inicializo un repositorio Git local dentro de esta carpeta usando JGit,
+incluido en NetBeans. No se encontro git.exe en PATH ni en las rutas usuales.
+El historial contiene cambios reales de esta sesion, no commits retroactivos
+de los avances anteriores. La identidad de los commits es "StockFlow assisted
+development", no suplanta al estudiante. GitHub aun NO contiene este proyecto.
+
+OPCION SIN INSTALAR GIT: NETBEANS
+1. Abra el proyecto Maven en NetBeans. La carpeta .git incluida debe conservarse.
+2. Use Team/Equipo > Git > Show History/Mostrar historial para ver los commits.
+3. Entre a GitHub con su propia cuenta y cree un repositorio stockflow.
+   Recomendacion: privado; no agregue README ni .gitignore porque ya existen aqui.
+4. Copie la URL HTTPS del repositorio que GitHub muestre.
+5. En NetBeans use Team/Equipo > Remote/Remoto > Push/Enviar.
+   Seleccione esa URL, la rama main y autentiquese personalmente.
+   Los nombres del menu pueden variar segun el idioma de NetBeans.
+6. Verifique en GitHub que se vean pom.xml, src, documentacion y el historial.
+7. Si el docente necesita acceso a un repositorio privado, otorguelo usted.
+8. Agregue al informe la URL verdadera y una captura del repositorio con commits.
+
+SI YA DISPONE DE GIT EN UNA TERMINAL
+Ejecute los comandos dentro de esta carpeta, NO git init de nuevo:
+git status
+git log --oneline
+git remote add origin URL_REAL_DEL_REPOSITORIO
+git push -u origin main
+
+PARA CAMBIOS POSTERIORES
+Configure su nombre y correo de autor dentro de este repositorio (sin --global).
+Revise git diff antes de agregar archivos. Ejecute mvn test.
+git add src pom.xml documentacion
+git commit -m "Describe el cambio real"
+git push
+
+NO SUBIR
+.gitignore excluye bases de datos, logs, respaldos, builds y librerias binarias.
+Nunca suba contrasenas, tokens, archivos de clientes ni datos personales.
+El proyecto usa Maven para recuperar dependencias; el ZIP es la distribucion offline.
+No utilice git reset --hard ni fuerce el push para resolver diferencias.
+
+EVIDENCIA PARA EL DOCENTE
+URL y captura reales del repositorio + historial + archivos organizados.
+Los TXT rojo/verde y las pruebas finales ya estan en documentacion/evidencias.
+No declare GitHub completado hasta verificar que el push realmente termino.

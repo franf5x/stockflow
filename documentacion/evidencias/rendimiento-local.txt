@@ -1,0 +1,8 @@
+Ejecucion registrada: 30/10/2026, JDK 26.0.2, Windows, H2 en memoria.
+Prueba: PerformanceTest.diezMilVentas
+Filas de ventas: 10000; un producto; una transaccion distinta por fila.
+Importacion (parseo + validacion + persistencia): 0.826 segundos.
+Consulta agregada: 0.175 segundos.
+Resultado: 10000 unidades, 10000 transacciones, prueba aprobada.
+No incluye navegador, transferencia HTTP, disco ni concurrencia.
+Medicion unica orientativa; no prueba cumplimiento integral en produccion.

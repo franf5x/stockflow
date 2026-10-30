@@ -1,0 +1,232 @@
+# AVANCE DE PROYECTO FINAL 3
+# StockFlow
+Sistema de analítica de ventas e inventario para pequeños comercios
+Facultad de Ingeniería de Sistemas e Informática
+Curso: Curso Integrador I: Sistemas y Software
+Docente: Álamo Barreto, José Gabriel
+Alumno: Pro Arquíñigo, Franco Eduardo
+Sección: 91923 | Periodo: 2026-II
+Fecha de preparación: 30 de octubre de 2026
+Versión del prototipo: 0.3.0 — demostración académica local
+@PAGE
+## Índice de contenido
+1. Introducción y continuidad del proyecto
+2. Objetivos y alcance de este avance
+3. Arquitectura MVC y patrón DAO
+4. Aplicación de principios SOLID
+5. Recursos y librerías Java
+6. Seguridad y tratamiento de la información
+7. Desarrollo de interfaces y trazabilidad
+8. Pruebas, TDD y resultados
+9. Control de versiones con Git y GitHub
+10. Ejecución y demostración del prototipo
+11. Plan de cierre, riesgos y conclusiones
+12. Referencias y anexos
+## 1. Introducción y continuidad del proyecto
+StockFlow atiende la dificultad de los pequeños comercios para convertir registros de ventas e inventario en información útil para decidir qué productos reponer. Se mantiene la propuesta del Avance 01: reutilizar archivos del negocio, validar sus datos y consultar indicadores, reportes y alertas sin implementar un ERP completo.
+El Avance 02 seleccionó una aplicación web local construida con Java, HTML/CSS, JDBC y H2. Definió siete entidades, tres procesos de negocio y nueve pantallas. Este tercer avance conserva esas decisiones y reorganiza el código para aplicar MVC, DAO, pruebas automatizadas y principios SOLID. No se sustituye H2 por otro motor ni se incorpora Spring Boot, para mantener una ejecución sencilla.
+Los documentos entregados por el estudiante son la fuente de continuidad. La rúbrica APF3 menciona un avance funcional de al menos 30 %, una entrega versionada al 40 % y criterios superiores de cobertura del alcance. Se distinguen estos porcentajes de la cobertura funcional del prototipo: superar el mínimo no equivale a cumplir automáticamente toda la rúbrica.
+| Elemento | Avances 01 y 02 | Avance 03 |
+| Problema y clientes | Analítica sencilla para pequeños comercios | Sin cambios |
+| Plataforma | Web local Java y H2 | Misma plataforma, proyecto Maven organizado |
+| Ingesta | CSV de productos y ventas | CSV con Apache Commons, validación y trazabilidad ampliadas |
+| Inventario | Fotografía de la última carga | Se conserva; ventas históricas no descuentan stock |
+| Datos | Siete tablas relacionadas por negocio | Mismas tablas; se agrega archivo a carga |
+| Interfaces | Nueve pantallas | Se mantienen; se agrega cambio de rol y exportación Excel |
+| Pendientes APF2 | Separación en clases, logs, nombre de archivo y roles | Atendidos en esta versión |
+| Producción | No incluida en la demo | HTTPS, recuperación y respaldos periódicos siguen pendientes |
+## 2. Objetivos y alcance de este avance
+### 2.1 Objetivo general
+Implementar una versión sencilla y verificable de StockFlow que conserve el alcance de negocio y organice su funcionamiento mediante MVC y DAO, incorporando recursos Java, seguridad básica y evidencia de pruebas y versionamiento.
+### 2.2 Objetivos específicos
+1. Separar presentación, coordinación HTTP, reglas de negocio y persistencia.
+2. Demostrar el uso de Guava, Apache Commons, Apache POI y Logback con funciones reales.
+3. Mantener la integridad de las cargas y el aislamiento entre negocios.
+4. Ejecutar un ciclo TDD acotado y pruebas de regresión, integración y rendimiento local.
+5. Preparar documentación técnica, manual y un repositorio Git local; completar GitHub con intervención del estudiante.
+### 2.3 Alcance y exclusiones
+Incluye registro de negocio, autenticación, carga CSV, validación, dashboard, inventario, mínimos, alertas, filtros, exportación CSV/Excel, historial y administración de usuarios. Se conservan las exclusiones: facturación electrónica, integración automática con POS, compras automáticas, proveedores completos, aplicación móvil nativa y predicción con IA.
+La exportación Excel es una mejora complementaria para aplicar Apache POI. No cambia el contrato de entrada: la importación sigue siendo CSV. Un archivo XLSX debe guardarse como CSV antes de cargarlo. PEN y unidad permanecen fijos en la demo; la configuración monetaria por negocio de RB-10 no se declara completa.
+## 3. Arquitectura MVC y patrón DAO
+### 3.1 Componentes
+MVC distribuye las responsabilidades entre Modelo, Vista y Controlador. En StockFlow, el modelo comprende las reglas, los datos y los objetos de acceso a datos. El controlador atiende solicitudes del navegador y la vista genera las páginas que muestran los resultados. Los servicios no necesitan conocer HTML para efectuar validaciones o cálculos.
+@IMAGE arquitectura.png
+Figura 1. Arquitectura implementada. Las flechas representan llamadas y devolución de resultados, no servicios desplegados por separado.
+| Componente | Clases o paquetes | Responsabilidad |
+| Inicio | App | Crea dependencias, inicializa esquema e inicia HTTP en loopback |
+| Controlador | web.Controller | Recibe GET/POST, comprueba sesión y permisos, coordina el resultado |
+| Vista | web.Views | Construye formularios, tarjetas y tablas; no contiene SQL |
+| Modelo | model.User | Representa usuario, negocio y rol autenticados |
+| Servicios | AccountService, ImportService, ReportService, StockPolicy | Reglas de cuentas, carga, indicadores y reposición |
+| DAO | JdbcStoreDao, ReportDao, Database | Consultas preparadas y transacciones JDBC |
+| Exportación | ReportExporter, CsvExporter, ExcelExporter | Mismo contrato para dos formatos |
+| Seguridad | Passwords, Sessions | Derivación de claves y sesiones con vencimiento |
+### 3.2 Ejemplo del flujo de información
+Cuando el encargado selecciona Cargar datos, Views presenta el formulario. Al enviarlo, Controller verifica que exista una sesión y que el usuario tenga permiso de escritura. ImportService interpreta el CSV, valida encabezados, tipos, fechas y duplicados. JdbcStoreDao guarda las filas en una transacción. Si todas son correctas, confirma con commit; si alguna falla, ejecuta rollback. El resultado regresa al controlador y la vista muestra la confirmación o el error.
+Este mismo recorrido permite explicar la consulta: el controlador solicita un reporte a ReportService, el servicio consulta ReportDao, JdbcStoreDao obtiene datos de H2 y Views presenta tarjetas y una tabla. El navegador no accede directamente a la base de datos.
+### 3.3 Aplicación de DAO
+El patrón DAO concentra el acceso SQL en la capa de persistencia. JdbcStoreDao implementa ReportDao y utiliza Database para abrir conexiones y ejecutar sentencias parametrizadas. Las funciones de negocio no concatenan valores proporcionados por el usuario dentro del SQL. ReportService recibe una referencia a ReportDao en su constructor; por ello puede probarse con un objeto de prueba sin utilizar H2.
+Para no sobredimensionar el prototipo se utiliza un DAO concreto para varias entidades. Una siguiente iteración podría separarlo en UsuarioDao, ProductoDao y CargaDao. La versión actual no pretende una arquitectura empresarial completa ni una inversión de dependencias universal: AccountService e ImportService todavía dependen del DAO concreto.
+### 3.4 Base de datos y compatibilidad
+Se mantienen negocio, usuario, categoria, producto, carga, venta y detalle_venta. La relación venta-producto se representa mediante detalle_venta. Los importes se almacenan con DECIMAL y los totales se calculan al consultar. Las claves por negocio y las restricciones preservan la coherencia entre entidades.
+La única ampliación del esquema es carga.archivo, de hasta 200 caracteres, para conservar el nombre original del archivo. La sentencia ALTER TABLE ... ADD COLUMN IF NOT EXISTS permite abrir una copia de la base anterior sin eliminar sus tablas. Las cargas antiguas recibirán un nombre genérico: no es posible recuperar un dato que no se almacenó. La demostración y las pruebas utilizaron bases nuevas; no se migró la base personal del estudiante.
+## 4. Aplicación de principios SOLID
+Los principios se aplican de forma proporcional al prototipo. No se crean clases innecesarias únicamente para aumentar el número de componentes.
+| Principio | Aplicación verificable | Límite |
+| S: responsabilidad única | Views presenta; ImportService valida; JdbcStoreDao persiste; Passwords deriva claves | Controller y DAO aún agrupan varias operaciones |
+| O: abierto/cerrado | ReportExporter permite agregar otro formato mediante una implementación | Se registra la nueva implementación en el mapa del controlador |
+| L: sustitución | CsvExporter y ExcelExporter pueden usarse como ReportExporter; ambos se ejercitan en una prueba | El formato binario cambia, el contrato de exportación no |
+| I: segregación de interfaces | ReportDao solo declara consultas del reporte; ReportExporter solo exportación | No se obliga a una vista a implementar operaciones de base de datos |
+| D: inversión de dependencias | ReportService recibe ReportDao; ReportServiceTest usa un doble sin H2 | Otros servicios aún dependen de JdbcStoreDao |
+Un ejemplo sencillo para explicar D es sustituir JdbcStoreDao por el doble de prueba de ReportServiceTest. El servicio calcula el resumen del mismo modo porque depende del contrato, no del motor de base de datos.
+## 5. Recursos y librerías Java
+La consigna general menciona utilizar alguna librería, mientras que el nivel superior de la rúbrica enumera las cuatro familias. Por ello se incorporan las cuatro con un uso concreto, manteniendo Java 17 como versión mínima.
+| Librería | Versión fijada | Uso real | Evidencia |
+| Google Guava | 33.7.2-jre | Preconditions en StockPolicy y SHA-256 en ImportService | Regla no negativa y huella de duplicados |
+| Apache Commons CSV | 1.14.1 | Interpretación y escritura de CSV con comillas y separadores | Carga y exportación; prueba de campo con coma |
+| Apache POI | 6.0.0 | Generación de un libro XLSX con resumen y productos | ExcelExporter y prueba de lectura del libro generado |
+| Logback Classic | 1.6.6 | Registro de inicio, cargas y errores técnicos mínimos | logback.xml y logs locales con rotación por fecha |
+| H2 | 2.3.232 | Base relacional embebida ya usada en APF2 | JDBC y pruebas de integración |
+| JUnit Jupiter | 5.11.4 | Automatización de pruebas | src/test/java y reportes Surefire |
+SLF4J es la fachada de logging; un puente Log4j-to-SLF4J canaliza los mensajes de POI hacia Logback. Maven declara dependencias y versiones en pom.xml. El paquete de demostración incluye las librerías de ejecución para funcionar sin nuevas descargas; las pruebas mediante Maven pueden necesitar Internet la primera vez.
+Las librerías reducen código repetitivo, pero no garantizan por sí mismas seguridad. Se fijaron versiones y se consultaron fuentes oficiales. No se realizó una auditoría exhaustiva de vulnerabilidades de todas las dependencias transitivas; deberá hacerse antes de un despliegue real.
+## 6. Seguridad y tratamiento de la información
+| Riesgo | Control implementado | Alcance |
+| Exposición de contraseñas | PBKDF2-HMAC-SHA256, sal aleatoria y comparación segura | No se guardan claves en texto plano |
+| Acceso a otro comercio | Negocio obtenido de la sesión y filtros por negocio en DAO | Comprobado con dos negocios en pruebas |
+| Inyección SQL | PreparedStatement con parámetros | Sin concatenación de valores del formulario en consultas |
+| Solicitudes no autorizadas | Verificación de usuario activo, rol, token de formulario y origen | Asesor solo consulta; propietario administra usuarios |
+| Sesión olvidada | Cookie HttpOnly/SameSite y expiración absoluta a los 30 minutos | Estado en memoria, se pierde al reiniciar |
+| HTML malicioso | Escape de valores en Views | Aplicado a datos y mensajes mostrados |
+| Fórmulas en exportaciones | Neutralización en CSV; celdas de texto en XLSX | No se ejecutan fórmulas procedentes de datos |
+| Carga excesiva | 8 MB por solicitud y 10 000 registros por archivo | Límite preventivo, no prueba de resistencia a ataques |
+| Datos inconsistentes | Validación, restricciones SQL y transacción atómica | La carga rechazada no altera las ventas publicadas |
+| Filtración en logs | Se registran identificadores internos y clase de error, no contraseñas ni CSV | Logs ignorados por Git y retenidos siete días |
+El servidor escucha exclusivamente en 127.0.0.1 y valida el encabezado Host. La consola H2 usa SA sin contraseña únicamente para demostración local y nunca debe publicarse en Internet. HTTPS, recuperación de contraseñas, protección contra intentos masivos y respaldo periódico automático no están implementados. Se conserva un procedimiento de respaldo manual con la aplicación detenida.
+## 7. Desarrollo de interfaces y trazabilidad
+### 7.1 Pantallas
+Se conserva la paleta pastel del Lean Canvas: celeste, verde claro y gris. El menú utiliza etiquetas directas. El asesor no ve las opciones de escritura; el propietario dispone del menú Usuarios. El dashboard presenta seis tarjetas, filtros y una tabla ordenada por unidades vendidas.
+| Pantalla | Función demostrable | Cambio respecto a APF2 |
+| Registro | Crea negocio y propietario | Validación de correo y longitud de clave |
+| Ingreso | Autentica usuario activo | Sesión con vencimiento y cierre explícito |
+| Carga | CSV de productos y ventas | Commons CSV y mensajes por fila/columna cuando es posible |
+| Dashboard | Ventas, unidades, transacciones, inventario, críticos y sin ventas | Tarjetas y separación entre cálculo y vista |
+| Inventario | Consulta y edición del mínimo | Regla centralizada de criticidad |
+| Alertas | Productos con stock menor o igual al mínimo | Mismo criterio compartido con el resumen |
+| Reportes | Filtros y descargas | CSV con resumen/alerta y nuevo XLSX |
+| Historial | Fecha, archivo, usuario, estado, cantidad y error | Nombre original y rechazos previos a persistencia |
+| Usuarios | Alta, cambio de rol y activación/desactivación | Cambio posterior de rol y protección del propietario |
+Las pruebas HTTP verifican rutas y contenido, pero no equivalen a una prueba de usabilidad. Se guardaron instantáneas HTML de respuestas reales con datos ficticios y tokens omitidos. La revisión visual automatizada del navegador se detuvo por una limitación del control de aplicaciones; no se presentan esas instantáneas como capturas de pantalla ni como evidencia de usabilidad con personas.
+### 7.2 Correspondencia con los requisitos originales
+| Requisito | Estado funcional local | Evidencia o limitación |
+| RF-01 Registro | Implementado | Alta atómica de negocio y propietario |
+| RF-02 Autenticación | Implementado | Login, usuario activo y aislamiento |
+| RF-03 Carga | Implementado por alternativa CSV | No importa XLSX directamente |
+| RF-04 Estructura | Implementado | Encabezado exacto, fila y columna cuando es posible |
+| RF-05 Errores y duplicados | Implementado | Se detiene en el primer error; no lista todos simultáneamente |
+| RF-06 Procesamiento | Implementado | Commit o rollback completo |
+| RF-07 Ventas | Implementado | Total, unidades, transacciones y productos ordenados |
+| RF-08 Inventario | Parcial | Stock, valor y sin ventas; no ratio de rotación ni orden interactivo |
+| RF-09 Mínimos | Implementado | Configuración por producto |
+| RF-10 Alertas | Implementado | Stock menor o igual al mínimo |
+| RF-11 Filtros | Parcial respecto al criterio completo | Filtros de tablas por fecha/categoría/producto; no gráficos históricos |
+| RF-12 Exportación | Implementado por alternativa CSV | Periodo, generación, resumen y alertas; XLSX adicional |
+| RF-13 Historial | Implementado | Archivo, usuario, cantidad, estado y motivo |
+| RF-14 Usuarios | Implementado | Alta, cambio de rol y desactivación |
+Según este conteo no ponderado, 12 de 14 requisitos tienen una implementación funcional local y 2 conservan limitaciones: 85,7 %. Este porcentaje no es cobertura de código, porcentaje de esfuerzo ni cumplimiento de toda la rúbrica; tampoco reemplaza la aceptación del docente. La revisión completa de interfaces, GitHub y los requisitos no funcionales pendientes impiden declarar el producto terminado al 100 %.
+RNF-03, RNF-04 y RNF-10 cuentan con mecanismos y pruebas de contraseñas, permisos e integridad. RNF-11 y RNF-12 avanzan con logging y separación en clases. RNF-01 y RNF-02 se contrastan mediante una medición local acotada, no mediante una certificación de rendimiento. RNF-05, RNF-09 y las validaciones con usuarios permanecen pendientes. RNF-15 se conserva como interfaz web, sin afirmar compatibilidad probada con todos los navegadores.
+## 8. Pruebas, TDD y resultados
+### 8.1 Ciclo TDD acotado
+TDD consiste en escribir una prueba, observar su fallo, implementar lo mínimo para que pase y mejorar la estructura manteniendo las pruebas en verde. No basta ejecutar pruebas al final para afirmar que todo el desarrollo fue TDD.
+En esta entrega se aplicó un ciclo verificable a la extracción de la regla RB-05 en StockPolicy. Primero se escribieron cinco pruebas: stock inferior, igual y superior al mínimo, cero y entrada negativa. Con una implementación provisional que devolvía false, fallaron cuatro y pasó una. Después se implementó la comparación stock <= mínimo y la validación de negativos con Guava: las cinco pasaron. Se conservan ambos reportes y los commits correspondientes.
+La regla ya existía en APF2 de forma dispersa. Este ciclo corresponde a su implementación como clase aislada durante APF3, no a una supuesta historia TDD del proyecto anterior. Las otras pruebas son de regresión e integración, añadidas durante este avance.
+@IMAGE tdd.png
+Figura 2. Secuencia observada del ciclo TDD. La suite final incluye esta regla y pruebas adicionales.
+### 8.2 Suite automatizada
+| Conjunto | Casos | Resultado |
+| StockPolicyTest | 5 | Sin fallos; límites de criticidad y negativos |
+| IntegrationTest | 17 | Sin fallos; H2, importación, rollback, cuentas y exportación |
+| ReportServiceTest | 1 | Sin fallos; servicio con doble de ReportDao |
+| PerformanceTest | 1 | Sin fallos; 10 000 ventas en H2 en memoria |
+| Total JUnit | 24 | 0 fallos, 0 errores y 0 omitidos en la ejecución registrada |
+Se verificaron los valores de la muestra del Avance 02: S/34.00 en ventas, 10 unidades, 3 transacciones, S/84.00 de inventario, 2 productos críticos y 1 producto sin ventas. También se probaron encabezados incorrectos, campos con coma entre comillas, fechas futuras, valores negativos, duplicados, negocio aislado, permisos de asesor, cambio de rol, desactivación y exportadores.
+La prueba de rollback carga una venta válida seguida de una línea con producto inexistente. La transacción se revierte y el número de transacciones permanece en tres. Este caso demuestra RB-08: una carga rechazada no modifica los indicadores publicados.
+### 8.3 Medición local de 10 000 registros
+En una ejecución del 30/10/2026 se midió la importación de 10 000 ventas y una consulta agregada sobre H2 en memoria: importación 0,826 segundos y consulta 0,175 segundos. Son resultados inferiores a los objetivos de 30 y 3 segundos, respectivamente, en ese escenario.
+La medición excluye lectura del navegador, transferencia HTTP, renderizado y acceso a disco. No se repitió bajo concurrencia ni con distintos equipos. Por tanto, es evidencia orientativa de la lógica y no demuestra por sí sola el cumplimiento integral de RNF-01/RNF-02 en producción. Los tiempos pueden variar al volver a ejecutar las pruebas.
+### 8.4 Pruebas HTTP y pendientes
+Además de JUnit, se ejecutó una comprobación contra el servidor local: registro, login, cargas, siete rutas privadas, rechazo de duplicado, carga inválida, token CSRF incorrecto, descarga CSV, descarga XLSX y acceso sin sesión. Las comprobaciones pasaron. El reporte y las instantáneas están en documentacion/evidencias.
+Pendientes: revisión visual manual en el navegador del estudiante, uso completo con teclado, prueba con una persona real, medición extremo a extremo con base en disco, prueba de restauración y evaluación de seguridad más amplia. No se inventan entrevistas, aprobaciones ni resultados de usuarios.
+## 9. Control de versiones con Git y GitHub
+Git registra cambios en un repositorio local; GitHub aloja ese repositorio en línea y permite compartirlo. Tener una carpeta .git no implica que el proyecto ya esté publicado en GitHub.
+Se creó un repositorio Git local dentro de la carpeta de APF3 utilizando JGit incluido en NetBeans, sin instalar Git adicional ni alterar la configuración global. Los commits corresponden a cambios reales de esta sesión. No se reconstruyó un historial ficticio de agosto, septiembre o del Avance 02. La identidad de los commits indica desarrollo asistido, no suplanta al estudiante.
+| Evidencia | Estado |
+| Repositorio local y rama main | Preparados; carpeta .git incluida en el paquete |
+| Historial rojo y verde | Registrado durante el trabajo |
+| Código y documentación organizados | Incluidos en la versión APF3 |
+| .gitignore | Excluye bases, logs, builds, respaldos y JAR |
+| Cuenta GitHub del estudiante | Existente según lo indicado por el estudiante |
+| Repositorio remoto StockFlow | Pendiente de creación |
+| Push, URL y captura de GitHub | Pendientes; no se afirma cumplimiento de este criterio |
+Para completar la evidencia, el estudiante debe crear un repositorio stockflow en su cuenta, preferentemente privado, sin inicializarlo con archivos duplicados. Luego puede usar la opción Push de NetBeans o Git desde terminal. Debe verificar la rama main, el historial y la presencia de src, pom.xml y documentación; finalmente añadir la URL y una captura reales al informe. La guía GUIA_GITHUB.txt detalla este procedimiento sin incluir credenciales.
+La rúbrica asigna puntaje específico a la evidencia en GitHub. El repositorio local es un avance, pero no sustituye esa publicación. Se recomienda cerrar este pendiente antes de entregar y no declarar un porcentaje de sincronización que todavía no existe.
+## 10. Ejecución y demostración del prototipo
+### 10.1 Entorno
+| Componente | Configuración |
+| IDE recomendado | NetBeans existente; abrir carpeta con pom.xml |
+| JDK de esta PC | JDK 26.0.2 incluido con NetBeans; compilación objetivo Java 17 |
+| Ejecución sin recompilar | iniciar.cmd y navegador en http://127.0.0.1:8080 |
+| Edición alternativa | VS Code y compilar.cmd usando JAR incluidos |
+| Base | H2 embebida, archivo datos/stockflow.mv.db |
+| Administrador | H2 Console mediante administrar-bd.cmd; detener antes la aplicación |
+| Pruebas | Maven/JUnit; Test en NetBeans o mvn test |
+| Documentación | LEEME.txt, Javadoc y guías de GitHub |
+No se requiere instalar Docker, un servidor SQL adicional ni Node.js. El Java 8 del PATH no se utiliza: los lanzadores apuntan al JDK de NetBeans o a JAVA_HOME. Las dependencias están incluidas para ejecutar la demo sin conexión. Maven puede descargarlas cuando se trabaja desde el repositorio.
+### 10.2 Guion de demostración
+1. Ejecutar iniciar.cmd y abrir la dirección local.
+2. Registrar una bodega ficticia e ingresar con la cuenta creada.
+3. Cargar productos-demo.csv y después ventas-demo.csv.
+4. Mostrar S/34.00, 10 unidades y 3 transacciones; explicar que el inventario es una fotografía.
+5. Abrir Alertas: leche con stock 3/mínimo 5 y aceite con stock 0/mínimo 4.
+6. Cambiar el mínimo de arroz a 20; comprobar que aparece como crítico por igualdad.
+7. Intentar ventas-error.csv; mostrar rechazo y comprobar que las ventas no aumentan.
+8. Consultar Historial y exportar un reporte CSV o Excel.
+9. Mostrar las carpetas MVC/DAO, una prueba de StockPolicy y el historial Git.
+10. Exponer los pendientes sin afirmar que la demo está lista para Internet.
+### 10.3 Explicación breve del código
+App arma el sistema; Controller recibe la solicitud; los servicios aplican reglas; el DAO conversa con H2; Views muestra el resultado. Un ejemplo de tres líneas es StockPolicy: si stock es menor o igual a mínimo, el producto requiere revisión. Un ejemplo de integridad es la carga: o se guardan todas las filas o no se guarda ninguna. Estas dos ideas bastan para explicar el núcleo de StockFlow sin memorizar cada sentencia Java.
+## 11. Plan de cierre, riesgos y conclusiones
+Se mantiene el intervalo del proyecto del 24/08/2026 al 04/12/2026 y las etapas del Avance 02. La versión APF3 corresponde a interfaces y construcción. No se cambian las fechas para hacerlas coincidir artificialmente con la ejecución de este trabajo.
+| Acción pendiente | Prioridad | Evidencia de cierre |
+| Crear y sincronizar GitHub | Alta, antes de entregar | URL y captura reales con commits |
+| Probar manualmente las nueve pantallas | Alta | Lista de pasos completados y capturas propias |
+| Ensayar la exposición | Alta | Recorrido de diez minutos sin leer todo el informe |
+| Completar criterio de RF-08/RF-11 | Media | Acordar con docente ordenación, rotación y gráficos pendientes |
+| Rendimiento extremo a extremo y restauración | Media | Prueba con H2 en disco, navegador y recuperación |
+| HTTPS y respaldo periódico | Antes de despliegue real | Configuración y comprobación en entorno autorizado |
+StockFlow conserva la idea de negocio y los modelos de los dos avances anteriores. Su mejora principal es estructural: la presentación ya no está mezclada con SQL, la regla de reposición tiene pruebas y el acceso a datos queda concentrado. Las cuatro librerías solicitadas cumplen funciones específicas sin requerir una plataforma de despliegue compleja.
+La suite automatizada y las comprobaciones HTTP sustentan el funcionamiento local, incluyendo el rechazo seguro de errores. Sin embargo, la publicación en GitHub, la validación visual/manual y los controles productivos siguen pendientes. El prototipo es una base académica funcional, no un sistema empresarial terminado.
+El código y la documentación fueron preparados con asistencia de IA. El estudiante debe revisarlos, adaptarlos a lo trabajado en clase y comprender su funcionamiento antes de sustentar. La autoría y el dominio se demostrarán mediante explicación propia, pruebas y decisiones justificadas, no mediante afirmaciones no verificadas.
+## 12. Referencias y anexos
+Material académico proporcionado por el estudiante:
+1. DCI_SI53_INDICACIONES Y RUBRICA _APF3_24C2A.pdf: consigna, evaluación, arquitectura, recursos, versionamiento y sustentación.
+2. Indicaciones avance 03.docx: orientaciones sobre MVC, TDD, DAO, SOLID, librerías, seguridad y Git/GitHub.
+3. S09_s1 Arquitectura MVC.pdf: responsabilidades de modelo, vista y controlador.
+4. S09_s2 Arquitectura MVC.pdf: aplicación de MVC al proyecto y análisis de su estructura.
+5. S10_s2 Recursos Java.pdf: Guava, POI, Commons, Logback y reutilización de librerías.
+6. S11_s1 GIT.pdf: conceptos y diferencias entre Git y GitHub.
+7. S11_s2 GIT-PROYECTO.pdf: verificación mediante URL, estructura, commits y sincronización.
+8. Avance 01_Franco Pro.pdf: propósito, Canvas, planificación, RF/RNF y reglas de negocio; tablas gráficas de páginas 12 y 13.
+9. Avance 02_Franco Pro.pdf: alternativa seleccionada, H2, datos, procesos, interfaces, pruebas y pendientes.
+Documentación técnica oficial consultada para dependencias y publicación:
+Apache POI: https://poi.apache.org/ y https://poi.apache.org/download.html
+Google Guava: https://github.com/google/guava/releases
+Apache Commons CSV: https://commons.apache.org/proper/commons-csv/
+Logback: https://logback.qos.ch/download.html
+GitHub: https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-new-repository
+Consulta: 30/10/2026. Las versiones instaladas están fijadas en pom.xml; no se presupone que toda dependencia sea la más reciente.
+Anexo A: diagramas de arquitectura y TDD incorporados en el informe.
+Anexo B: documentación Javadoc en StockFlow/documentacion/javadoc/index.html.
+Anexo C: evidencias rojo/verde, suite final y pruebas HTTP en documentacion/evidencias.
+Anexo D: código fuente, esquema SQL, datos ficticios y ejecutable local.
+Anexo E: guía GitHub y presentación editable de apoyo a la sustentación.

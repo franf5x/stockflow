@@ -1,0 +1,5 @@
+codigo,nombre,categoria,costo,stock,minimo
+P001,Arroz 1 kg,Abarrotes,3.00,20,5
+P002,Leche 1 L,Lacteos,4.00,3,5
+P003,Aceite 1 L,Abarrotes,7.00,0,4
+P004,Galletas,Snacks,1.00,12,3

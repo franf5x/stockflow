@@ -1,0 +1,1 @@
+HTTP OK: registro, login, 2 cargas, 7 rutas privadas, duplicado, rollback, CSRF, CSV, XLSX y acceso anonimo. Datos ficticios. Sesiones omitidas en las instantaneas HTML.

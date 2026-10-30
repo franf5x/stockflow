@@ -1,0 +1,41 @@
+STOCKFLOW APF3 - GUIA PARA 10 MINUTOS
+
+0:00-0:45 Problema: el comercio tiene archivos, pero necesita entender sus ventas
+y faltantes. StockFlow no reemplaza el POS; convierte esos archivos en consultas.
+
+0:45-1:30 Continuidad: APF1 planifico y APF2 diseno. APF3 organiza y mejora la
+implementacion, manteniendo Java, H2 y las nueve pantallas.
+
+1:30-3:00 Arquitectura: App inicia; Controller recibe la solicitud; Service aplica
+reglas; DAO ejecuta SQL; Views presenta. Ejemplo: cargar CSV y consultar dashboard.
+SOLID: ReportService depende de ReportDao; un doble de prueba reemplaza H2.
+
+3:00-4:00 Librerias: Guava valida y calcula huellas; Commons interpreta CSV;
+POI genera Excel; Logback registra eventos sin claves ni contenido de archivos.
+
+4:00-5:00 TDD: primero cinco pruebas, cuatro fallaron. Luego implementar stock
+menor o igual al minimo y rechazar negativos. Las cinco pasan. Este ciclo es solo
+de StockPolicy; no afirmo que todo el proyecto anterior se hizo con TDD.
+
+5:00-8:00 Demo: ingresar, cargar productos y ventas, mostrar 34/10/3, consultar
+alertas, intentar ventas-error.csv y comprobar rollback, mostrar historial y exportar.
+Ensayar con un negocio nuevo: cargar dos veces la misma venta se rechaza.
+
+8:00-9:00 Git: mostrar el historial local real. Si GitHub ya esta publicado, mostrar
+URL y commits. Si aun no lo esta, indicarlo expresamente como pendiente.
+
+9:00-10:00 Cierre: 24 pruebas pasan; falta revision manual y seguridad productiva.
+La medicion de 10000 filas fue en memoria: no incluye navegador ni disco.
+
+PREGUNTAS PROBABLES
+Por que Java/H2? Java es requerido por el curso; H2 no necesita un servidor aparte.
+Que es DAO? Una capa que concentra el acceso a datos para no poner SQL en la vista.
+Que es rollback? Deshacer todas las escrituras de una transaccion fallida.
+Que diferencia Git/GitHub? Git guarda historial local; GitHub lo aloja en linea.
+Importa Excel? No directamente. Importa CSV; exporta CSV y XLSX.
+Que significa rotacion? Aqui se muestran unidades vendidas y ausencia de ventas;
+no se calcula el ratio financiero de rotacion con inventario promedio.
+Por que no baja el stock al importar ventas? El stock ya es una fotografia actual;
+restar ventas historicas volveria a descontar movimientos contabilizados en origen.
+El proyecto esta listo para Internet? No: funciona solo en loopback y tiene pendientes
+HTTPS, respaldos periodicos, recuperacion y evaluacion de seguridad.
