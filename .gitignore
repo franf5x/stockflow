@@ -1,0 +1,10 @@
+/target/
+/lib/
+/build/
+/datos/
+/logs/
+/respaldos/
+*.jar
+*.log
+/.idea/
+/nbproject/private/
