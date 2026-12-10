@@ -2,7 +2,7 @@
   <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
     <file>logs/stockflow.log</file>
     <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy"><fileNamePattern>logs/stockflow.%d{yyyy-MM-dd}.log</fileNamePattern><maxHistory>7</maxHistory></rollingPolicy>
-    <encoder><pattern>%date %-5level %logger{25} - %msg%n</pattern></encoder>
+    <encoder><pattern>timestamp=%date{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} level=%level logger=%logger{30} request_id=%X{requestId:-none} %replace(%msg){'[\r\n]+',' '}%n</pattern></encoder>
   </appender>
   <root level="INFO"><appender-ref ref="FILE"/></root>
 </configuration>

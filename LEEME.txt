@@ -1,84 +1,52 @@
-STOCKFLOW - AVANCE 03
-====================
+STOCKFLOW 1.0.0 — PROYECTO FINAL
+Java 17 o superior; aplicación web LOCAL para ventas e inventario con H2.
 
-INICIO RAPIDO (sin Internet ni nuevas instalaciones)
-1. Extraiga completamente el ZIP. No ejecute dentro del archivo comprimido.
-2. Abra StockFlow/iniciar.cmd. Deje abierta esa consola.
-3. En el navegador abra http://127.0.0.1:8080
-4. Registre un negocio ficticio con un correo de formato valido y una clave propia.
-5. Ingrese. Cargue productos-demo.csv y luego ventas-demo.csv.
-6. Debe obtener: ventas S/34.00; unidades 10; transacciones 3;
-   inventario S/84.00; productos criticos 2; sin ventas 1.
-7. Exporte CSV y Excel desde Reportes. Pruebe ventas-error.csv:
-   la carga completa se rechaza y las ventas permanecen en S/34.00.
-8. Revise Historial: nombre de archivo, usuario, filas, estado y causa.
-9. Para detener, Ctrl+C en la consola.
+INICIO RAPIDO
+1. Extrae todo el ZIP a una carpeta normal; no ejecutes dentro del ZIP.
+2. Ejecuta iniciar.cmd. Usa el JDK de NetBeans o JAVA_HOME.
+3. Abre http://127.0.0.1:8080 en tu navegador.
+4. Registra un negocio ficticio e ingresa. No hay cuentas preinstaladas.
+5. Carga productos-demo.csv y luego ventas-demo.csv.
+6. Comprueba ventas S/34.00, 10 unidades, 3 transacciones, inventario S/84.00,
+   2 productos críticos y 1 sin ventas. Para el gráfico usa 01/09/2026 a 03/09/2026.
+7. Ctrl+C en la consola detiene el servidor. No abras la misma base desde otro proceso.
 
 ENTORNO
-- Java 17 o superior. El lanzador usa el JDK de NetBeans existente en esta PC.
-- Si esa ruta no existe, usa JAVA_HOME. El Java 8 del PATH no sirve.
-- Base H2 embebida: datos/stockflow.mv.db. No requiere otro servidor.
-- Dependencias incluidas en lib. Maven solo se necesita para pruebas/desarrollo.
-- No cambiar el Java del sistema ni instalar Docker, MySQL o PostgreSQL.
+NetBeans: Open Project sobre esta carpeta (pom.xml). También puedes editar en
+VS Code. Las pantallas se usan en el navegador, no son formularios Swing.
+H2: archivo datos/stockflow.mv.db. administrar-bd.cmd abre H2 Console;
+detén StockFlow antes y usa jdbc:h2:./datos/stockflow, usuario sa, clave vacía.
+La consola y la aplicación son para un equipo local, no para publicar en Internet.
 
-EDITAR Y COMPILAR
-En NetBeans: Archivo > Abrir proyecto > seleccione esta carpeta (contiene pom.xml).
-Seleccione JDK 17 o superior para el proyecto. El Maven de NetBeans resuelve dependencias.
-Clase principal: stockflow.App. Ejecutar proyecto inicia el servidor, no una ventana Swing.
-Tambien puede editar en VS Code y ejecutar compilar.cmd; despues iniciar.cmd.
-compilar.cmd utiliza las librerias incluidas y no necesita Internet.
-Para ejecutar las pruebas en NetBeans: clic derecho en proyecto > Test/Probar.
-Desde una terminal con Maven/JDK configurados: mvn test
-Para empaquetar: mvn package
-Para copiar librerias: mvn dependency:copy-dependencies -DincludeScope=runtime -DoutputDirectory=lib
+CONSTRUCCION Y PRUEBAS
+construir-maven.cmd ejecuta verify y copia dependencias runtime a lib.
+Maven: mvn verify dependency:copy-dependencies -DincludeScope=runtime -DoutputDirectory=lib
+La primera compilación necesita acceso al repositorio Maven. El ZIP ejecutable
+ya incluye JAR y lib y no necesita descargar dependencias para iniciar.
+compilar.cmd es una alternativa sin Maven que recompila; no ejecuta pruebas.
+Resultados originales: documentacion/evidencias-final/maven-verify.txt y TEST-*.xml.
+Maven deploy publica artefactos a un repositorio; no significa iniciar un servidor web.
 
-ADMINISTRAR LA BASE
-Primero inicie StockFlow una vez para crear la base y luego detengalo.
-Ejecute administrar-bd.cmd; abra http://localhost:8082
-Driver: org.h2.Driver
-JDBC URL: jdbc:h2:./datos/stockflow
-Usuario: sa; clave vacia. Solo demostracion local.
-Ejemplo: SELECT codigo,nombre,stock,minimo FROM producto;
-Ejemplo: SELECT fecha,archivo,estado,registros FROM carga ORDER BY id DESC;
-No abra simultaneamente la consola y StockFlow sobre la misma base.
+MONITOREO Y RESPALDOS
+Menú Monitoreo para propietario; /salud para estado mínimo UP/DOWN.
+monitorear.cmd toma cinco muestras. Más opciones en documentacion/PLAN_MONITOREO.txt.
+El servidor programa un respaldo H2 consistente cada 24 horas mientras está abierto,
+con primera copia tras el intervalo y retención de siete copias en respaldos.
+Para demostrarlo rápido, desde esta carpeta con Java 17+:
+ java -Dstockflow.backup.seconds=15 -cp "stockflow-1.0.0.jar;lib/*" stockflow.App
+Revisa event=backup_completed en logs. Este intervalo de 15s es solo para ensayo.
+Mantenimiento y restauración: mantenimiento.txt; nunca se sobrescribe una base.
 
-DATOS ANTERIORES
-Esta version tiene una base independiente: no se modifico el Avance 02.
-Para reutilizar datos, detenga ambas versiones y respalde el archivo original.
-Copie la base anterior a la carpeta datos de esta version, conservando la original.
-Al iniciar, schema.sql agrega la columna archivo sin borrar tablas.
-La migracion automatica no recupera nombres de archivo que nunca se almacenaron.
+LIMITES EXPLICABLES
+El inventario es la fotografía de la última carga; las ventas históricas no lo
+descuentan nuevamente. El indicador unidades vendidas/stock actual no sustituye
+rotación real, que necesita inventario promedio. Moneda PEN y unidad fijas.
+Ingreso: máximo cinco intentos por correo cada cinco minutos, incluso correctos.
+Sesión: 30 minutos absolutos. Datos y copias locales sin cifrado propio.
+No incluye facturación, compras automáticas, recuperación por correo ni HTTPS.
 
-RESPALDO MANUAL
-Con la aplicacion y H2 Console detenidos, copie datos/stockflow.mv.db a una carpeta
-de respaldo con fecha. Para restaurar, conserve primero una copia de la base actual.
-No hay respaldo automatico ni despliegue HTTPS en esta entrega.
-
-LECTURA DEL CODIGO (orden recomendado)
-1. App.java: construye objetos e inicia el servidor local.
-2. web/Controller.java: recibe rutas y decide que servicio llamar.
-3. web/Views.java: construye formularios, tarjetas y tablas; no tiene SQL.
-4. service/StockPolicy.java: regla sencilla stock <= minimo.
-5. service/ImportService.java: CSV, columnas, numeros, fechas y duplicados.
-6. dao/JdbcStoreDao.java: consultas preparadas, commit y rollback.
-7. service/ReportService.java: calcula el resumen con ReportDao.
-8. export/: contrato y exportadores CSV/Excel.
-9. src/test/java/stockflow/: pruebas de regla, servicios e integracion.
-La documentacion navegable esta en documentacion/javadoc/index.html.
-
-LIMITES IMPORTANTES
-- Importa CSV, no XLSX. Excel se puede guardar como CSV. XLSX se usa para EXPORTAR.
-- CSV: UTF-8, coma, decimal con punto, fechas YYYY-MM-DD, 10000 filas maximas.
-- Stock actual: fotografia de la ultima carga; las ventas historicas no lo descuentan.
-- Orden por unidades vendidas, no ratio de rotacion financiera.
-- PEN y unidad fijos en el prototipo; no hay configuracion multimoneda.
-- Sesion expira en 30 minutos; es necesario ingresar nuevamente.
-- Nunca exponga esta demo, su base ni su consola a Internet.
-- Capturas HTML en documentacion/evidencias son instantaneas de respuestas reales
-  con datos ficticios y token omitido. No son la aplicacion y sus botones no sirven.
-- Revision visual en navegador pendiente por limitacion de automatizacion.
-- Git local incluido; publicacion en GitHub pendiente. Vea GUIA_GITHUB.txt.
-
-AUTORIA Y APRENDIZAJE
-Codigo preparado con asistencia de IA. Revise, adapte y practique la explicacion
-antes de presentar. No afirme dominio, pruebas con usuarios o publicacion no realizados.
+GITHUB Y SUSTENTACION
+documentacion/GUIA_GITHUB_FINAL.txt explica la publicación con NetBeans.
+La carpeta completa conserva .git; el ZIP menor a 30 MB lo excluye. El paquete
+Repositorio_Git incluye historial y fuentes, pero requiere Maven para dependencias.
+Revisa código y guion y explica las decisiones con tus propias palabras.

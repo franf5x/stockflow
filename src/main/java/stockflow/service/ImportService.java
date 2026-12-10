@@ -22,7 +22,8 @@ public final class ImportService {
         String hash=Hashing.sha256().hashString(type+text,StandardCharsets.UTF_8).toString();
         try {
             if(dao.imported(u.negocio(),hash))throw new IllegalArgumentException("Este archivo ya fue procesado.");
-            List<List<String>> data=parse(type,text);
+            List<List<String>> data;
+            try{data=parse(type,text);}catch(java.io.IOException|java.io.UncheckedIOException ex){throw new IllegalArgumentException("CSV inválido: revise comillas y separadores.");}
             dao.importRows(u,type,name,hash,data);
             LOG.info("Carga procesada negocio={} usuario={} filas={}",u.negocio(),u.id(),data.size());
             return data.size();

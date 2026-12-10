@@ -1,0 +1,35 @@
+STOCKFLOW — PLAN DE MONITOREO LOCAL
+Responsable: propietario/operador del equipo. Revisión al iniciar y al finalizar uso.
+
+Herramientas configuradas: Metrics + MonitoringHandler, panel /monitoreo,
+endpoint /salud, JSON protegido /metricas, sondeo monitorear.ps1 y Logback.
+No requiere servicios de terceros. /monitoreo y /metricas exigen propietario.
+/salud solo devuelve UP/DOWN; no expone inventario, credenciales ni rutas.
+
+Indicador                     Frecuencia / umbral             Acción
+Salud H2 SELECT 1             Cada 5 s en el script           Si DOWN, revisar proceso y disco
+Tiempo HTTP medio/máximo      Panel bajo demanda              Comparar consultas <3s, carga <30s
+Errores 5xx                   Cada sesión; objetivo 0         Buscar request_id en el log
+Errores 4xx                   Cada sesión                     Revisar validación, roles o intentos
+Heap / tiempo activo          Cada sesión                     Investigar crecimiento sostenido
+Backup completado            Tras intervalo programado       Ver event=backup_completed y ZIP
+Backup fallido                Cada sesión                     Revisar espacio/permisos y reintentar
+
+Una respuesta 404 aislada (por ejemplo favicon.ico del navegador) cuenta como
+4xx y no significa falla de base de datos. Medias incluyen todas las rutas y
+se reinician al detener el proceso. No son percentiles ni SLA de producción.
+
+Ejecutar desde el proyecto: .\monitorear.ps1 -Puerto 8080 -Muestras 12 -IntervaloSegundos 5
+Se genera logs/salud-fecha.csv con fecha, estado y latencia observada por el cliente.
+Los errores de conexión también generan muestra DOWN. El script termina al
+alcanzar Muestras. No modifica el Programador de tareas de Windows.
+
+Logs: logs/stockflow.log. Rotación diaria y retención de siete días de archivos
+rotados. Formato clave=valor: timestamp, level, logger, request_id, event, route,
+status, duration_ms. No se escriben cuerpos CSV, cookies, contraseñas ni consultas
+con filtros del usuario. ERROR para fallos internos; WARN para rechazos;
+INFO para inicio, solicitudes correctas, cargas y respaldos.
+
+Incidente: anotar hora y request_id, revisar log, confirmar /salud, detener si
+hay corrupción, restaurar copia a directorio nuevo y verificar antes de cambiar
+la base. Evitar registrar información sensible en tickets o capturas.

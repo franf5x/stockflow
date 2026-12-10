@@ -8,6 +8,6 @@ dir /s /b src\main\java\*.java > build\sources.txt
 "%STOCKFLOW_JDK%\bin\javac.exe" --release 17 -encoding UTF-8 -cp "lib\*" -d build @build\sources.txt
 if errorlevel 1 (pause & exit /b 1)
 copy /y src\main\resources\* build\ > nul
-"%STOCKFLOW_JDK%\bin\jar.exe" --create --file stockflow-0.3.0.jar --main-class stockflow.App -C build .
+"%STOCKFLOW_JDK%\bin\jar.exe" --create --file stockflow-1.0.0.jar --main-class stockflow.App -C build .
 echo Compilacion terminada. Ejecute iniciar.cmd.
 pause

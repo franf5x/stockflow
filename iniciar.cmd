@@ -9,5 +9,5 @@ if not exist "%STOCKFLOW_JDK%\bin\java.exe" (
  exit /b 1
 )
 echo Abra http://127.0.0.1:8080 en su navegador.
-"%STOCKFLOW_JDK%\bin\java.exe" -cp "stockflow-0.3.0.jar;lib\*" stockflow.App
+"%STOCKFLOW_JDK%\bin\java.exe" -cp "stockflow-1.0.0.jar;lib\*" stockflow.App
 pause

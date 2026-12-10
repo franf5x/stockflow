@@ -1,0 +1,17 @@
+DOCUMENTACION DE STOCKFLOW
+
+Para la version 1.0.0 consulta:
+- evidencias-final/: pruebas, capturas, restauracion, monitoreo y build final.
+- PLAN_MONITOREO.txt y SEGURIDAD_REVISION_FINAL.txt.
+- GUIA_GITHUB_FINAL.txt y GUION_FINAL.txt.
+- mantenimiento.txt y LEEME.txt en la raiz del proyecto.
+
+evidencias/, los documentos con Avance_03 en el nombre, informe-fuente.txt,
+arquitectura.png, tdd.png y javadoc/ proceden del Avance 3 y se conservan como
+antecedente en el repositorio completo. Sus cifras/versiones no reemplazan las
+evidencias del cierre. El ZIP ejecutable final omite los documentos antiguos
+duplicados y Javadoc para reducir peso. El informe final y las diapositivas
+se entregan fuera de la carpeta de la aplicacion.
+
+No se incluye ninguna base personal, copia de respaldo ni sesion del navegador
+en el paquete de entrega. Los datos CSV de demostracion son ficticios.

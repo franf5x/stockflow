@@ -8,3 +8,7 @@
 *.log
 /.idea/
 /nbproject/private/
+
+/documentation/
+/restauracion*/
+/backups/

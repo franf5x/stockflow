@@ -1,0 +1,21 @@
+RECORRIDO REAL EN NAVEGADOR — 10/12/2026
+Version1.0.0, servidor local puerto8094 con base de prueba separada de la entrega.
+Registro de negocio ficticio e ingreso: correcto.
+Carga manual en textarea de cuatro productos y cuatro filas de ventas: correcto.
+Dashboard: 34.00PEN,10unidades,3transacciones,84.00PEN inventario,2criticos,1sinventas.
+Filtro fechas2026-09-01 a2026-09-03: correcto; grafico visible con3barras.
+Inventario orden stock ascendente: Aceite0,Leche3,Galletas12,Arroz20.
+Monitoreo: baseDISPONIBLE, metricas en tabla sin desbordamiento horizontal.
+Reinicio del proceso: sesion anterior invalidada, nuevo login correcto y datospersistidos.
+Capturas reales: dashboard.png,grafico.png,inventario.png,monitoreo.png.
+Esta revision no reemplaza una prueba de usabilidad con usuarios ni cubre todos
+los navegadores, dispositivos o recorridos de teclado.
+El lector puede repetirla con los CSV de muestra y una cuenta ficticia propia.
+
+MANTENIMIENTO REAL
+La instancia de prueba uso stockflow.backup.seconds=15. Se observaron copias
+automaticas y retencion de7archivos; ver programador-real.txt.
+Una copia fue restaurada mediante maintenance.ps1 a una carpeta nueva.
+Se abrio la base restaurada:4productos,3ventas,34.00PEN; ver restauracion-real.txt.
+Sondeo monitorear.ps1:3muestrasUP con servidor activo y1DOWN tras detenerlo.
+Ninguna tarea persistente del sistema operativo fue instalada.

@@ -1,0 +1,98 @@
+GUION DE SUSTENTACIÓN FINAL — STOCKFLOW
+Duración objetivo: diez minutos. Fecha de cierre: 10 de diciembre de 2026.
+
+## Preparación previa
+Abrir la versión 1.0.0, el proyecto en NetBeans, el navegador y las evidencias. Usar un comercio ficticio y los CSV suministrados. Para repetir las cargas, preparar un negocio de demostración nuevo: cargar otra vez el mismo archivo en el negocio existente debe provocar rechazo por duplicado. No borrar la base personal para preparar la exposición.
+Tener disponibles documentacion/evidencias-final/maven-verify.txt, documentacion/evidencias-final y las capturas documentacion/evidencias-final/dashboard.png, grafico.png, inventario.png y monitoreo.png. Las capturas muestran un recorrido real, pero deben identificarse como evidencia guardada si sustituyen una acción en vivo.
+Si se demostrará el programador, arrancar antes de la exposición un proceso de prueba desde la raíz del proyecto con la propiedad específica de esa ejecución:
+java -Dstockflow.backup.seconds=15 -cp "stockflow-1.0.0.jar;lib/*" stockflow.App
+Usar el ejecutable del JDK configurado cuando java no esté en PATH. No ejecutar una segunda instancia contra la misma base. El valor normal sigue siendo 86400 segundos; no editar el código para acelerar globalmente los respaldos.
+
+## Secuencia de diez minutos
+### Apertura — 00:00 a 00:45
+“StockFlow ayuda a un pequeño comercio a revisar ventas e inventario a partir de archivos CSV. Es una aplicación académica local: centraliza la consulta y señala productos que requieren reposición. Continúa el APF3 del 30 de octubre; la fecha final planificada era el 04 de diciembre y el cierre real es el 10 de diciembre de 2026.”
+Mostrar el título y el objetivo. Evitar leer toda la matriz de requisitos.
+
+### Arquitectura — 00:45 a 01:35
+“La vista muestra los datos; el controlador comprueba la sesión y coordina; los servicios validan y calculan; el DAO accede a H2. Esta separación permite probar reglas sin navegador y comprobar persistencia mediante pruebas de integración.”
+Mostrar App, ReportService y ReportDao en NetBeans. Explicar que son capas del mismo proceso, no microservicios. Señalar el servidor en 127.0.0.1.
+
+### Carga y consistencia — 01:35 a 02:45
+Entrar con el comercio ficticio. Mostrar la carga de productos-demo.csv y ventas-demo.csv mediante el área de texto: cuatro filas de productos y cuatro filas de ventas. Si ya se cargaron, enseñar su historial en vez de repetirlas accidentalmente.
+“La validación comprueba estructura y datos. Una operación válida se confirma completa; una falla revierte la carga y conserva evidencia del rechazo. Cuatro filas de ventas no significan cuatro tickets, porque una venta puede incluir varios productos.”
+
+### Dashboard y gráfico — 02:45 a 04:00
+Consultar el período 2026-09-01 a 2026-09-03, sin filtros de categoría o producto.
+| Indicador | Valor esperado |
+| Ventas | S/ 34,00 |
+| Unidades vendidas | 10 |
+| Transacciones distintas | 3 |
+| Valor de inventario actual | S/ 84,00 |
+| Productos críticos | 2: Leche y Aceite |
+| Productos sin ventas | 1: Aceite |
+| Venta del 01/09 | S/ 14,50 |
+| Venta del 02/09 | S/ 13,50 |
+| Venta del 03/09 | S/ 6,00 |
+“El total resulta de 22,50 de arroz, 5,50 de leche y 6,00 de galletas. La gráfica agrupa por fecha y responde al período seleccionado. Las ventas históricas no descuentan el inventario cargado.”
+Mostrar el gráfico y una exportación disponible, sin dedicar tiempo a abrir todas las hojas.
+
+### Inventario y límites — 04:00 a 04:55
+Ordenar por stock ascendente: Aceite 0, Leche 3, Galletas 12 y Arroz 20. Mostrar alertas.
+“La condición de reposición es stock menor o igual al mínimo. El valor del inventario es 20 por 3, más 3 por 4, más 0 por 7, más 12 por 1: S/ 84. El cociente de unidades vendidas entre stock actual no es rotación real. RF08 sigue parcial porque falta inventario histórico promedio; RB10 continúa limitado a PEN.”
+
+### Pruebas y seguridad — 04:55 a 06:15
+Mostrar el resumen de Maven.
+“La ejecución final registra 74 pruebas en once suites, sin fallos, errores ni omisiones. Incluye reglas, integración, HTTP, seguridad, monitoreo y mantenimiento. Una medición HTTP con H2 en disco y 10000 registros tomó 5,117 segundos para importar y 2,491 para recibir el reporte HTML. Es una corrida local; no mide pintado del navegador ni concurrencia.”
+“Las contraseñas usan PBKDF2 con sal; las sesiones vencen a los treinta minutos. El token CSRF es independiente de la cookie. Hay un máximo de 10000 sesiones y cinco intentos por cuenta cada cinco minutos. Se corrigieron cookies entre comillas y el manejo consistente de espacios en contraseñas.”
+No afirmar que las pruebas garantizan ausencia de vulnerabilidades.
+
+### Despliegue y monitoreo — 06:15 a 07:30
+Mostrar construir-maven.cmd y la pantalla de monitoreo autenticada como propietario.
+“Se necesita JDK 17 o superior, NetBeans y Maven. verify construye y verifica; iniciar.cmd ejecuta la aplicación. Maven deploy publicaría artefactos y no es el comando de arranque. La salud consulta H2, y las métricas muestran solicitudes, errores y tiempos del proceso.”
+Mostrar estado saludable, una muestra de logs y request_id. “Los contadores se reinician con el servidor. El script PowerShell guarda muestras de salud y latencia; no es una plataforma de vigilancia remota.”
+
+### Mantenimiento y recuperación — 07:30 a 09:15
+Mostrar respaldos y un evento backup_completed. Si no aparece una copia, explicar el estado observado y utilizar la evidencia de pruebas, sin declarar éxito en vivo.
+“La primera copia normal ocurre después de 86400 segundos. Para esta demostración configuré quince segundos solo en este proceso. Java programa la tarea; no estoy ejecutando cron Unix. H2 genera un respaldo consistente y se conservan siete copias propias.”
+Mostrar el método restore y su prueba. “La restauración exige una carpeta nueva, incluso si la existente está vacía. No sobrescribe la original. La prueba abre los datos restaurados y confirma que una fila no confirmada no aparece.”
+Ejemplo orientativo de restauración, sustituyendo el ZIP por uno existente y el destino por un nombre todavía no creado:
+maintenance.cmd -Action restore -Source "respaldos\ARCHIVO_REAL.zip" -Destination "recuperacion-demo-nueva"
+No ejecutar literalmente ARCHIVO_REAL.zip. Una copia manual desde otro proceso requiere detener la aplicación por el bloqueo de H2 embebido; el programador interno opera con la aplicación activa.
+
+### Cierre — 09:15 a 10:00
+“El resultado reúne análisis comercial y operación local verificable. Las principales mejoras finales son seguridad, gráfico histórico, ordenación, monitoreo y recuperación. Mantengo explícitos los pendientes de rotación y moneda. GitHub aún no está publicado; la guía explica revisar, confirmar y publicar desde NetBeans. La documentación y el código recibieron asistencia de IA y debo poder explicar su funcionamiento.”
+Cerrar con la matriz de requisitos y dejar las preguntas para el tiempo que asigne el docente.
+
+## Preguntas de mantenimiento y respuestas
+### ¿Por qué no hay respaldo inmediatamente al iniciar?
+El retraso inicial es igual al intervalo: 86400 segundos normalmente. La carpeta puede existir sin contener copias. La demostración usa 15 segundos solo para ese proceso. Si se cierra antes, no habrá ejecución programada.
+
+### ¿Es un cron job de Windows?
+No. Es ScheduledExecutorService dentro de Java y fue probado en Windows. Un cron Unix documentado es una alternativa no ejecutada. Si se exige literalmente cron, esa evidencia aún no está cubierta.
+
+### ¿Siete copias equivalen a siete días?
+No. La retención es por cantidad. Con el intervalo de demostración se generan más rápido. Solo se consideran archivos propios con el patrón esperado, sin recorrer subcarpetas.
+
+### ¿Qué sucede si intento restaurar sobre datos existentes?
+Se rechaza: el directorio debe ser nuevo y el archivo se crea con CREATE_NEW. La recuperación no reemplaza automáticamente la base utilizada por App; debe revisarse y elegirse su ruta explícitamente.
+
+### ¿Cómo sabemos que el ZIP sirve?
+El código valida una entrada plana .mv.db. Además, la prueba restaura, abre H2 y consulta filas confirmadas. Encontrar un archivo no basta para demostrar recuperación. No se acepta cualquier ZIP descargado como confiable.
+
+### ¿Por qué no copiar directamente el archivo H2 mientras funciona?
+El programa usa BACKUP TO para obtener una copia consistente mediante H2. Una copia de archivo abierto puede no representar un estado adecuado. La prueba mantiene una conexión activa y verifica qué datos aparecen al restaurar.
+
+### ¿Qué pasa si falla el respaldo?
+Se registra backup_failed, se limpia el temporal y se vuelve a intentar en el próximo intervalo. No existe aviso remoto automático. El responsable revisa eventos y fecha de la última copia válida.
+
+### ¿Los respaldos protegen ante pérdida del disco?
+No si permanecen en ese mismo disco. La implementación actual es local y no transfiere datos a un remoto. Una política externa sería trabajo adicional.
+
+### ¿La copia respalda solo un negocio?
+No. Es una copia de la base compartida, con todos los negocios almacenados. Debe protegerse como archivo de datos, no publicarse junto al código.
+
+### ¿Todas las funciones están completas porque pasaron 74 pruebas?
+No. Las pruebas validan los casos programados. La rotación genuina de RF08 y la moneda configurable de RB10 siguen pendientes. El recorrido visual tampoco equivale a una entrevista de usabilidad.
+
+### ¿Cómo publicará el trabajo en GitHub?
+Revisaré los cambios y exclusiones, crearé el commit, configuraré el remoto del repositorio elegido y ejecutaré push desde NetBeans. Después comprobaré el contenido en la web. El identificador pendiente es {{GIT_COMMIT}}; no presento una publicación todavía inexistente.

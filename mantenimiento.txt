@@ -1,0 +1,69 @@
+STOCKFLOW - MANTENIMIENTO LOCAL
+
+App ya integra MaintenanceService con la misma base H2 persistente y la carpeta
+respaldos. El cierre del proceso detiene el programador. No es necesario editar
+App para usarlo. La propiedad stockflow.backup.dir permite elegir otra carpeta.
+
+Programacion automatica: -Dstockflow.backup.seconds=86400 (valor predeterminado,
+24 horas). Debe ser entero positivo. Primera copia DESPUES del intervalo;
+las siguientes ocurren un intervalo despues de terminar la anterior. El hilo
+es daemon: solo funciona mientras la aplicacion esta abierta. start() es
+idempotente; una instancia cerrada no se reutiliza. Los errores se registran
+y se reintenta en el siguiente intervalo. No hay endpoint HTTP.
+SLF4J registra event=backup_completed file=<solo nombre> bytes=<tamano> en INFO,
+y event=backup_failed exception=<clase> en ERROR, sin stack trace ni ruta completa.
+El archivo de salida y formato los determina logback.xml de la aplicacion.
+
+BACKUP TO usa Database.open() y una conexion H2 online. No copiar directamente
+un .mv.db abierto. Requiere base persistente, no jdbc:h2:mem. Se publica un ZIP
+solo despues de finalizar BACKUP TO; los temporales .partial se limpian si falla.
+Retencion fija: 7 archivos mas recientes por nombre temporal, solo archivos
+stockflow-<13 digitos>-<UUID>.zip del directorio indicado. retainBackups(Path)
+es estatica. No recorre subdirectorios ni borra otros nombres o enlaces.
+Un fallo de retencion se propaga aunque la copia ya haya quedado guardada.
+
+Compilar antes de usar; Java 17 o posterior, H2 en lib. maintenance.ps1 usa
+JAVA_HOME si existe. Ejemplos desde el directorio del proyecto:
+  .\maintenance.ps1 backup 'jdbc:h2:C:/datos/stockflow' 'C:/privado/backups'
+  .\maintenance.ps1 restore 'C:/privado/backups/stockflow-....zip' 'C:/privado/restaurado-nuevo'
+El CLI agrega IFEXISTS=TRUE para evitar crear una base vacia por error de ruta.
+Para una base abierta en otro proceso, usar la misma configuracion AUTO_SERVER
+de la aplicacion o un servidor H2 configurado; de lo contrario cerrar la app.
+La integracion en el proceso de App permite backup online sin ese requisito.
+
+restore(Path zip, Path nuevoDirectorio) devuelve el archivo .mv.db restaurado.
+El destino NO debe existir, ni siquiera vacio; su padre debe existir. Nunca se
+reemplaza la base original. Solo acepta un ZIP de una base H2 con una entrada
+.mv.db sin directorios; rechaza rutas absolutas, traversal y enlaces de ruta.
+Abrir la copia con jdbc:h2:<ruta sin .mv.db>;IFEXISTS=TRUE, verificar sus datos,
+y solo luego decidir una migracion manual. No hay cambio automatico de App.
+
+SEGURIDAD: las copias contienen todos los datos confidenciales, sin cifrado.
+Usar directorio privado fuera de recursos web, ACL del usuario de servicio
+(Linux: umask 077), disco cifrado y permisos equivalentes para restauraciones.
+Solo restaurar ZIP confiables. No usar directorios modificables por terceros;
+las comprobaciones de enlaces no sustituyen permisos contra cambios concurrentes.
+No ejecutar varios procesos de mantenimiento sobre el mismo directorio.
+
+Linux cron opcional (NO instalado por estos archivos), diario a las 02:00:
+0 2 * * * umask 077; /usr/bin/java -cp '/opt/stockflow/stockflow-1.0.0.jar:/opt/stockflow/lib/*' stockflow.maintenance.MaintenanceCli backup 'jdbc:h2:/srv/stockflow/data/stockflow' '/srv/stockflow/private-backups' >> '/srv/stockflow/maintenance.log' 2>&1
+Usar rutas absolutas, usuario con permisos y una base accesible desde ese
+proceso. cron usa la zona horaria del servidor. Elegir cron O programador Java.
+Ejemplo Unix documentado, no instalado ni ejecutado aqui. El equivalente Java
+ScheduledExecutorService si se verifica mediante una prueba temporizada real.
+La URL predeterminada de App es jdbc:h2:./datos/stockflow; para cron/tareas usar
+su ruta absoluta real, puesto que el directorio de trabajo puede ser diferente.
+Los scripts buscan stockflow-1.0.0.jar en la raiz o en target.
+
+Windows Task Scheduler opcional (NO se instala ninguna tarea): en el asistente
+Crear tarea, elegir usuario de servicio, desencadenador diario 02:00 y accion
+Programa: powershell.exe
+Argumentos: -NoProfile -File "C:\ruta\StockFlow\maintenance.ps1" -Action backup -Source "jdbc:h2:C:/datos/stockflow" -Destination "C:/privado/backups"
+Configurar no iniciar otra instancia si la anterior sigue ejecutandose y
+revisar historial/codigo de salida (0 exito). JAVA_HOME debe apuntar a Java 17+.
+Elegir Task Scheduler O programador Java; no duplicar ambas programaciones.
+
+Pruebas: mvn -Dtest=stockflow.maintenance.MaintenanceServiceTest test
+Cubren copia con conexion activa, filas confirmadas restauradas desde disco,
+exclusion de cambios no confirmados, rechazo de sobrescritura/traversal,
+retencion acotada, primer intervalo diferido y errores de backup/configuracion.

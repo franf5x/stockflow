@@ -1,0 +1,161 @@
+STOCKFLOW 1.0.0 — REVISION FINAL DE SEGURIDAD
+Fecha: 10 de diciembre de 2026
+
+1. RESULTADO Y ALCANCE
+
+La revision combina inspeccion estatica del codigo, pruebas unitarias,
+pruebas de integracion y solicitudes HTTP locales contra datos de prueba.
+Los informes disponibles en documentacion/evidencias-final registran 74 pruebas:
+0 fallos, 0 errores y 0 omitidas. Incluyen 14 casos de HttpSecurityTest.
+
+Estos resultados verifican los escenarios descritos; no constituyen una
+auditoria integral, un pentest completo ni una certificacion para produccion.
+No se realizaron ataques a sistemas externos ni una revision de CVE.
+Para este informe se revisaron el codigo integrado y los resultados existentes;
+no se ejecutaron nuevamente las 74 pruebas.
+
+2. CONTROLES IMPLEMENTADOS
+
+Contrasenas
+- PBKDF2-HMAC-SHA256, 120000 iteraciones, sal aleatoria de 24 bytes y derivacion
+  de 256 bits. Se conserva compatibilidad con registros existentes sal:hash.
+- Longitud de 8 a 128 caracteres; registros corruptos o entradas invalidas
+  se rechazan. Comparacion del resultado con MessageDigest.isEqual.
+- Registro, inicio de sesion y creacion de usuarios conservan exactamente
+  los espacios y tabuladores de la clave. Se rechazan claves ausentes,
+  null o compuestas solamente por blancos.
+- Se limpian los arreglos temporales utilizados en la derivacion; las cadenas
+  String originales no pueden borrarse de forma garantizada en memoria Java.
+
+Sesiones y CSRF
+- Identificadores aleatorios de 24 bytes, expiracion absoluta de 30 minutos,
+  operaciones sincronizadas y capacidad maxima de 10000 sesiones.
+- Limpieza de sesiones vencidas al crear, consultar o solicitar limpieza.
+  La consulta no prolonga su duracion; el cierre de sesion invalida el token.
+- Cada sesion tiene un secreto CSRF aleatorio distinto del identificador sid.
+  Los formularios reciben ese secreto y las operaciones POST autenticadas
+  lo validan mediante validCsrf, que usa MessageDigest.isEqual.
+- csrf(sid) devuelve null para sesiones inexistentes o vencidas.
+  validCsrf(sid, submitted) rechaza secretos ausentes, incorrectos o vencidos.
+- Un nuevo inicio de sesion invalida la sesion anterior presentada.
+- Cookies HttpOnly, SameSite=Strict, Path=/ y Max-Age=1800. Se admiten valores
+  sid entre comillas en la cabecera Cookie. Este soporte se comprobo en codigo;
+  no se atribuye a una prueba dedicada de todas las variantes de Cookie.
+
+Limitacion de intentos
+- El login reserva un intento antes de comprobar credenciales: hasta cinco
+  intentos por correo normalizado, en una ventana fija de cinco minutos.
+  La normalizacion aplica trim y minusculas con Locale.ROOT.
+- Se cuentan intentos correctos e incorrectos. El sexto se rechaza con HTTP
+  429 y Retry-After: 300. Este valor es una espera conservadora, no el tiempo
+  restante exacto de la ventana.
+- El estado admite como maximo 4096 claves, cada una de hasta 256 caracteres.
+  Cuando se llena, rechaza claves nuevas sin expulsar presupuestos vigentes.
+  Los rechazos no prolongan la ventana.
+- NO existe actualmente limitador por IP ni presupuesto global de intentos.
+  Cambiar de correo permite utilizar presupuestos distintos.
+
+HTTP, autorizacion y datos
+- La aplicacion escucha en 127.0.0.1. El controlador restringe Host a localhost
+  o 127.0.0.1 y rechaza Origin, cuando esta presente, si no coincide con el
+  origen HTTP esperado.
+- Los permisos de propietario y asesor se comprueban en las rutas y servicios;
+  el estado activo y el rol se recuperan al consultar el usuario de la sesion.
+- Se emplean consultas parametrizadas y filtros por negocio en las operaciones
+  inspeccionadas. Las pruebas verifican escenarios concretos de aislamiento.
+- Las respuestas de contenido incluyen no-store, nosniff y X-Frame-Options:
+  DENY. Los datos HTML se escapan antes de presentarlos.
+- Las excepciones de validacion y SQLState clase 23 producen HTTP 400.
+  Los errores inesperados producen HTTP 500 con mensaje generico.
+- El cuerpo POST se limita a 8000000 bytes. El servidor configura cuatro
+  trabajadores y una cola de 32 tareas; esto no demuestra resistencia general
+  a agotamiento de conexiones o solicitudes lentas.
+
+Exportaciones
+- CSV comprueba el primer caracter tras quitar blancos iniciales y antepone
+  apostrofo a valores que empiezan con =, +, - o @, incluso con CR/LF internos.
+  Commons CSV conserva el escapado de comillas, comas y saltos de linea.
+- XLSX escribe los valores como texto mediante setCellValue(String).
+  No se afirma proteccion universal para cualquier programa de hojas de
+  calculo, normalizacion de caracteres de control o edicion posterior.
+
+3. EVIDENCIA DE PRUEBAS
+
+Informes: documentacion/evidencias-final/*.txt y TEST-*.xml.
+Distribucion de las 74 pruebas:
+- SecurityTest: 17.
+- AccountSecurityTest: 4.
+- CsvSecurityTest: 3.
+- HttpSecurityTest: 12.
+- IntegrationTest: 17.
+- MaintenanceServiceTest: 5.
+- MonitoringTest: 2.
+- PerformanceTest: 1.
+- ReportHistoryAndInventoryTest: 5.
+- ReportServiceTest: 1.
+- StockPolicyTest: 5.
+
+Seguridad unitaria y de servicios:
+- Compatibilidad y verificacion de hashes, sal distinta, limites de longitud,
+  rechazo de registros corruptos y preservacion de espacios en claves.
+- Expiracion exacta, ausencia de extension por consulta, limpieza, logout,
+  limites de capacidad y operaciones concurrentes.
+- CSRF separado y estable por sesion, rechazo entre sesiones, entradas
+  incorrectas, vencimiento y cierre de sesion.
+- Throttle por clave, limite de intentos, vencimiento de ventana, saturacion
+  sin eviccion de claves activas y concurrencia.
+- CSV con formulas multilinea y blancos iniciales, texto benigno y lectura
+  posterior de campos escapados mediante Commons CSV.
+
+Pruebas HTTP:
+Los 12 casos usan un servidor en loopback y bases H2 temporales en disco.
+Cubren acceso a salud/monitoreo, bloqueo de cambios con CSRF incorrecto,
+rechazo de Origin malicioso, atributos de cookie y cabeceras, una entrada de
+inyeccion SQL en login, rechazo del sexto intento, logout, permisos de asesor,
+duplicados y rollback, HTML almacenado escapado, rutas principales y una carga
+de 10000 ventas con consulta de reporte.
+No todos estos casos son pruebas exclusivamente de seguridad. Una entrada
+SQL rechazada o un caso HTML escapado no prueban ausencia de todas las formas
+de inyeccion o XSS. El cliente HTTP tampoco sustituye pruebas en navegadores.
+
+4. LIMITACIONES Y RIESGOS PENDIENTES
+
+- Alcance local: escuchar en localhost reduce exposicion de red, pero no
+  protege frente a procesos o usuarios con acceso al equipo. No debe
+  interpretarse como autorizacion para publicar el servicio en Internet.
+- El limite por correo no detiene intentos repartidos entre cuentas, consumo
+  de recursos desde una misma IP ni bloqueo deliberado de una cuenta conocida.
+  Falta limitacion por IP y/o global; registro no tiene un throttle equivalente.
+- Los presupuestos y las sesiones viven en memoria de un solo proceso.
+  Reiniciar borra el estado; varias instancias requeririan coordinacion.
+  La ventana fija admite rafagas cerca de sus limites. Saturar el mapa puede
+  impedir temporalmente nuevas claves legitimas.
+- La limpieza es O(n), bajo bloqueo y con capacidad acotada. No hay purga
+  periodica de estos mapas cuando no se realizan operaciones. Cambios del reloj
+  de pared pueden afectar los instantes de vencimiento.
+- Login y registro anonimos no usan el token CSRF de una sesion autenticada.
+  Origin se valida si esta presente; su ausencia se admite. La cobertura de
+  CSRF para estos flujos necesita evaluacion adicional.
+- La cuenta inexistente evita la derivacion PBKDF2 en AccountService.login,
+  generando una diferencia de trabajo que puede permitir enumeracion temporal.
+  No se ha demostrado tiempo constante del flujo completo.
+- Desactivar una cuenta impide su acceso posterior, pero reactivarla antes de
+  que venza una sesion puede volver a habilitar ese token. No hay revocacion
+  general por usuario independiente del estado activo.
+- El formato de hash no incluye version ni coste. Una futura actualizacion
+  requiere migracion compatible y mediciones; no se certifica que el coste
+  actual satisfaga requisitos de un despliegue de produccion.
+- H2 usa la cuenta sa con clave vacia en la configuracion inspeccionada.
+  Deben protegerse archivos de datos y respaldos mediante permisos del sistema.
+  HTTP local no usa TLS y la cookie no tiene Secure. Un despliegue remoto
+  requiere revisar transporte, cookies, secretos y arquitectura.
+- No se evaluaron exhaustivamente navegadores, extensiones, dependencias/CVE,
+  amenazas del sistema operativo, carga adversaria, todas las variantes de
+  cabeceras o todos los caminos de autorizacion y aislamiento.
+
+5. CONCLUSION
+
+Los controles descritos estan integrados y las 74 pruebas registradas pasan.
+La evidencia respalda esos escenarios locales y las correcciones realizadas,
+con las limitaciones indicadas. Cualquier cambio de entorno, exposicion de
+red o requisito de produccion requiere una evaluacion adicional.

@@ -1,0 +1,51 @@
+STOCKFLOW — PUBLICAR LA VERSION FINAL EN GITHUB
+
+1. Usa la carpeta StockFlow del paquete de repositorio (con .git), o la carpeta
+   completa entregada en este equipo. El ZIP para la plataforma excluye .git
+   para pesar menos de 30 MB; ese ZIP no conserva por sí solo el historial.
+
+2. En github.com inicia sesión y elige New repository. Nombre: stockflow.
+   Elige Private salvo que el docente requiera Public. No marques README,
+   .gitignore ni licencia al crearlo: ya hay un historial y archivos locales.
+   Copia la dirección HTTPS, con forma https://github.com/TU_USUARIO/stockflow.git.
+
+3. En NetBeans: File > Open Project, elige la carpeta que contiene pom.xml.
+   Clic derecho sobre el proyecto > Git > Show History: verifica los commits.
+   No selecciones Initialize Repository otra vez; .git ya está incluido.
+
+4. Clic derecho > Git > Remote > Push. El asistente puede denominar la opción
+   Push to Remote Repository. Introduce la URL copiada, selecciona la rama
+   local main y la rama remota main; revisa y finaliza el envío.
+   GitHub no acepta la contraseña habitual de la cuenta como contraseña Git
+   por HTTPS. Si NetBeans solicita autenticación, utiliza tu método GitHub
+   autorizado (token de acceso con permiso mínimo para este repositorio o SSH).
+   El token se introduce solo en el diálogo correspondiente, nunca en pom.xml,
+   archivos del proyecto, comandos compartidos ni capturas del informe.
+
+5. Si ya tienes Git instalado y autenticado, alternativa desde StockFlow:
+      git status
+      git remote -v
+   Si no existe origin:
+      git remote add origin https://github.com/TU_USUARIO/stockflow.git
+      git push -u origin main
+   Si origin ya existe, revisa su dirección antes de cambiarla. No uses push --force.
+
+6. Actualiza la página de GitHub y comprueba src, pom.xml, scripts, LEEME.txt,
+   documentación y commits. lib, datos, respaldos, logs y target se excluyen.
+   Las dependencias se reconstruyen con Maven; la entrega ZIP incluye lib para
+   ejecutar sin conexión. GitHub no ejecuta automáticamente la aplicación.
+
+7. Añade al informe la URL real y una captura de la pestaña Code y de Commits.
+   Si el repositorio es privado, concede al docente el acceso que solicite.
+   No se ha publicado nada automáticamente en tu cuenta.
+
+Para futuros cambios: Git > Show Changes, revisa el contenido, Commit con una
+descripción de tu cambio, luego Push. Las correcciones que tú comprendas y hagas
+deben quedar con tu identidad de Git configurada por ti. Se conserva la identidad
+de desarrollo asistido de los commits ya existentes; no se altera el historial.
+
+Fuentes oficiales consultadas el 10/12/2026:
+https://netbeans.apache.org/tutorial/main/kb/docs/ide/git/
+https://docs.github.com/en/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github?platform=windows
+
+Si aparece un error de autenticación, comparte el mensaje sin contraseñas ni tokens.

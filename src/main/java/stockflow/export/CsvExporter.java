@@ -6,7 +6,10 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 /** Commons CSV escapa separadores; se neutralizan posibles fórmulas. */
 public final class CsvExporter implements ReportExporter {
-    public static String safe(String value){return value.stripLeading().matches("^[=+@-].*")?"'"+value:value;}
+    public static String safe(String value){
+        String significant=value.stripLeading();
+        return !significant.isEmpty()&&"=+@-".indexOf(significant.charAt(0))>=0?"'"+value:value;
+    }
     public byte[] export(Result r)throws Exception {
         var w=new StringWriter();try(var p=new CSVPrinter(w,CSVFormat.DEFAULT)){
             p.printRecord("Periodo",r.from(),r.to());p.printRecord("Generado",LocalDateTime.now());

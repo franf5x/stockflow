@@ -1,0 +1,68 @@
+timestamp=2026-12-10T18:47:18.537-05:00 level=INFO logger=stockflow.App request_id=none event=server_started version=1.0.0 host=127.0.0.1 port=8094
+timestamp=2026-12-10T18:47:33.792-05:00 level=INFO logger=s.m.MaintenanceService request_id=none event=backup_completed file=stockflow-1796946453549-97847c19-910f-46d0-a6e1-fc85d76e5242.zip bytes=4609
+timestamp=2026-12-10T18:47:41.773-05:00 level=INFO logger=s.monitoring.MonitoringHandler request_id=3e244928-31ef-4717-bf69-15a46f15efad event=http_request method=GET route=/ status=303 duration_ms=82
+timestamp=2026-12-10T18:47:41.876-05:00 level=INFO logger=s.monitoring.MonitoringHandler request_id=1a41f25f-90fc-495e-9520-0114fc69518c event=http_request method=GET route=/login status=200 duration_ms=49
+timestamp=2026-12-10T18:47:42.255-05:00 level=INFO logger=s.monitoring.MonitoringHandler request_id=bdee1530-59de-4481-84e1-d1ce85ef6f3b event=http_request method=GET route=unknown status=303 duration_ms=5
+timestamp=2026-12-10T18:47:42.276-05:00 level=INFO logger=s.monitoring.MonitoringHandler request_id=02f9f109-5f39-4f2e-a8ee-a86c99d79668 event=http_request method=GET route=/login status=200 duration_ms=4
+timestamp=2026-12-10T18:47:48.131-05:00 level=INFO logger=s.monitoring.MonitoringHandler request_id=620b7534-fc5e-49db-ab11-da336af5e246 event=http_request method=GET route=/registro status=200 duration_ms=7
+timestamp=2026-12-10T18:47:48.311-05:00 level=INFO logger=s.monitoring.MonitoringHandler request_id=c3cca6ad-14bd-4396-b9e2-1893c1df4dd5 event=http_request method=GET route=unknown status=303 duration_ms=3
+timestamp=2026-12-10T18:47:48.330-05:00 level=INFO logger=s.monitoring.MonitoringHandler request_id=ab99eeab-291b-417e-81a0-237356184cc6 event=http_request method=GET route=/login status=200 duration_ms=1
+timestamp=2026-12-10T18:47:49.123-05:00 level=INFO logger=s.m.MaintenanceService request_id=none event=backup_completed file=stockflow-1796946468817-c52739be-3447-412d-8d2b-474ac7e79d7d.zip bytes=4792
+timestamp=2026-12-10T18:47:57.906-05:00 level=INFO logger=s.monitoring.MonitoringHandler request_id=12820d1d-0103-42d8-a26d-bd0462ccbb47 event=http_request method=POST route=/registro status=303 duration_ms=934
+timestamp=2026-12-10T18:47:57.938-05:00 level=INFO logger=s.monitoring.MonitoringHandler request_id=93fda291-7f19-4249-8802-40f08c742467 event=http_request method=GET route=/login status=200 duration_ms=5
+timestamp=2026-12-10T18:47:58.182-05:00 level=INFO logger=s.monitoring.MonitoringHandler request_id=b6b5c947-4cfc-4a16-9a12-b55d8e1caafd event=http_request method=GET route=unknown status=303 duration_ms=6
+timestamp=2026-12-10T18:47:58.207-05:00 level=INFO logger=s.monitoring.MonitoringHandler request_id=fa8cf0ab-9119-4fa0-952c-02e976d92868 event=http_request method=GET route=/login status=200 duration_ms=1
+timestamp=2026-12-10T18:48:03.678-05:00 level=INFO logger=s.monitoring.MonitoringHandler request_id=5f4e4bbc-2777-4259-b28f-eb7ea09489a9 event=http_request method=POST route=/login status=303 duration_ms=413
+timestamp=2026-12-10T18:48:04.333-05:00 level=INFO logger=s.monitoring.MonitoringHandler request_id=b902a8c2-a4c0-465b-98fe-b33ffd6fed16 event=http_request method=GET route=/ status=200 duration_ms=632
+timestamp=2026-12-10T18:48:04.466-05:00 level=INFO logger=s.m.MaintenanceService request_id=none event=backup_completed file=stockflow-1796946484136-22810009-f178-48f2-9abe-2bb2116278a0.zip bytes=6451
+timestamp=2026-12-10T18:48:04.805-05:00 level=WARN logger=s.monitoring.MonitoringHandler request_id=1d83d0e8-9c99-4eba-85d5-d06b01aebeab event=http_request method=GET route=unknown status=404 duration_ms=270
+timestamp=2026-12-10T18:48:08.966-05:00 level=INFO logger=s.monitoring.MonitoringHandler request_id=a2130bae-015d-49ea-ad63-66e40f405f8c event=http_request method=GET route=/cargas status=200 duration_ms=464
+timestamp=2026-12-10T18:48:16.499-05:00 level=INFO logger=s.service.ImportService request_id=a017381a-d465-4be9-98fe-5a6259b72c13 Carga procesada negocio=1 usuario=1 filas=4
+timestamp=2026-12-10T18:48:16.502-05:00 level=INFO logger=s.monitoring.MonitoringHandler request_id=a017381a-d465-4be9-98fe-5a6259b72c13 event=http_request method=POST route=/cargas status=200 duration_ms=1127
+timestamp=2026-12-10T18:48:19.775-05:00 level=INFO logger=s.m.MaintenanceService request_id=none event=backup_completed file=stockflow-1796946499481-af0a68d5-64df-4133-b36f-0901a1fb4694.zip bytes=6389
+timestamp=2026-12-10T18:48:35.036-05:00 level=INFO logger=s.m.MaintenanceService request_id=none event=backup_completed file=stockflow-1796946514791-c67da16c-3f03-4339-a04b-97995826bf47.zip bytes=7332
+timestamp=2026-12-10T18:48:41.431-05:00 level=INFO logger=s.service.ImportService request_id=a063bd90-520d-40f8-8a83-3b53ef2c9329 Carga procesada negocio=1 usuario=1 filas=4
+timestamp=2026-12-10T18:48:41.431-05:00 level=INFO logger=s.monitoring.MonitoringHandler request_id=a063bd90-520d-40f8-8a83-3b53ef2c9329 event=http_request method=POST route=/cargas status=200 duration_ms=718
+timestamp=2026-12-10T18:48:46.957-05:00 level=INFO logger=s.monitoring.MonitoringHandler request_id=2060f312-09da-4919-b5ab-0577971eb1c5 event=http_request method=GET route=/ status=200 duration_ms=869
+timestamp=2026-12-10T18:48:50.176-05:00 level=INFO logger=s.m.MaintenanceService request_id=none event=backup_completed file=stockflow-1796946530051-bf5d7b79-9d05-4840-9d90-f7dfcab219fe.zip bytes=7711
+timestamp=2026-12-10T18:48:54.579-05:00 level=INFO logger=s.monitoring.MonitoringHandler request_id=6274572d-3225-4158-ad52-182d1670c1ef event=http_request method=GET route=/ status=200 duration_ms=360
+timestamp=2026-12-10T18:49:05.286-05:00 level=INFO logger=s.m.MaintenanceService request_id=none event=backup_completed file=stockflow-1796946545180-cb8cb06b-b19b-4258-a45b-5d602ecaefb5.zip bytes=7724
+timestamp=2026-12-10T18:49:17.723-05:00 level=INFO logger=s.monitoring.MonitoringHandler request_id=af795a70-7303-422b-a995-5d9c86f6d8b0 event=http_request method=GET route=/inventario status=200 duration_ms=219
+timestamp=2026-12-10T18:49:20.506-05:00 level=INFO logger=s.m.MaintenanceService request_id=none event=backup_completed file=stockflow-1796946560308-1649b160-8e5a-4864-96e3-00476b8c5567.zip bytes=7704
+timestamp=2026-12-10T18:49:25.495-05:00 level=INFO logger=s.monitoring.MonitoringHandler request_id=c8e81a46-7c46-4702-9cd6-aedc36d13cfe event=http_request method=GET route=/inventario status=200 duration_ms=113
+timestamp=2026-12-10T18:49:30.315-05:00 level=INFO logger=s.monitoring.MonitoringHandler request_id=9a2a40b8-577d-4214-8a3b-7fad4e995103 event=http_request method=GET route=/monitoreo status=200 duration_ms=157
+timestamp=2026-12-10T18:49:35.582-05:00 level=INFO logger=s.m.MaintenanceService request_id=none event=backup_completed file=stockflow-1796946575516-017257f0-0901-4c0b-b3f1-6666873cb857.zip bytes=7706
+timestamp=2026-12-10T18:49:50.712-05:00 level=INFO logger=s.m.MaintenanceService request_id=none event=backup_completed file=stockflow-1796946590586-4c67d893-45f7-4b7a-8665-62e63fbe35bb.zip bytes=7713
+timestamp=2026-12-10T18:50:05.780-05:00 level=INFO logger=s.m.MaintenanceService request_id=none event=backup_completed file=stockflow-1796946605716-22c2a1fc-3113-44ef-9df9-2594b94e1e87.zip bytes=7701
+timestamp=2026-12-10T18:50:21.216-05:00 level=INFO logger=s.m.MaintenanceService request_id=none event=backup_completed file=stockflow-1796946620796-c570ed55-8835-4fc8-b683-a4ac8c041e4f.zip bytes=7726
+timestamp=2026-12-10T18:50:36.446-05:00 level=INFO logger=s.m.MaintenanceService request_id=none event=backup_completed file=stockflow-1796946636234-736bd529-6672-451a-8fd5-2060cb2dfd87.zip bytes=7711
+timestamp=2026-12-10T18:50:51.711-05:00 level=INFO logger=s.m.MaintenanceService request_id=none event=backup_completed file=stockflow-1796946651465-e7d04004-9427-44b4-b565-8190be2786b5.zip bytes=7689
+timestamp=2026-12-10T18:51:06.991-05:00 level=INFO logger=s.m.MaintenanceService request_id=none event=backup_completed file=stockflow-1796946666732-ec2cd704-1366-4bcd-ba3b-3ffc16ad75bb.zip bytes=7712
+timestamp=2026-12-10T18:51:22.199-05:00 level=INFO logger=s.m.MaintenanceService request_id=none event=backup_completed file=stockflow-1796946682006-19922abb-3b4a-461d-9694-62ed3fb022a1.zip bytes=7727
+timestamp=2026-12-10T18:51:37.421-05:00 level=INFO logger=s.m.MaintenanceService request_id=none event=backup_completed file=stockflow-1796946697222-ffdf7487-853f-4d41-a64b-dc50a0ba9668.zip bytes=7700
+timestamp=2026-12-10T18:51:52.636-05:00 level=INFO logger=s.m.MaintenanceService request_id=none event=backup_completed file=stockflow-1796946712441-e53490af-2a08-4731-a7e4-9b3f706baab6.zip bytes=7715
+timestamp=2026-12-10T18:52:07.842-05:00 level=INFO logger=s.m.MaintenanceService request_id=none event=backup_completed file=stockflow-1796946727648-7a23b3a6-c408-4995-adeb-d4a3d5724062.zip bytes=7690
+timestamp=2026-12-10T18:52:23.150-05:00 level=INFO logger=s.m.MaintenanceService request_id=none event=backup_completed file=stockflow-1796946742864-4ea9037e-b6db-4a0b-aaad-52ec3613afbc.zip bytes=7700
+timestamp=2026-12-10T18:52:38.444-05:00 level=INFO logger=s.m.MaintenanceService request_id=none event=backup_completed file=stockflow-1796946758171-230c638b-4086-40fe-b39f-36b82b83d0f5.zip bytes=7706
+timestamp=2026-12-10T18:52:53.188-05:00 level=INFO logger=stockflow.App request_id=none event=server_started version=1.0.0 host=127.0.0.1 port=8094
+timestamp=2026-12-10T18:53:08.261-05:00 level=INFO logger=s.monitoring.MonitoringHandler request_id=09906411-bb8c-4132-8902-213051184d53 event=http_request method=GET route=/salud status=200 duration_ms=326
+timestamp=2026-12-10T18:53:08.506-05:00 level=INFO logger=s.m.MaintenanceService request_id=none event=backup_completed file=stockflow-1796946788192-d0824550-b788-4885-baa5-e7ebfdc9568f.zip bytes=7760
+timestamp=2026-12-10T18:53:09.602-05:00 level=INFO logger=s.monitoring.MonitoringHandler request_id=c3b28710-6ada-479b-8226-6b1f62296992 event=http_request method=GET route=/salud status=200 duration_ms=186
+timestamp=2026-12-10T18:53:10.843-05:00 level=INFO logger=s.monitoring.MonitoringHandler request_id=6ded5686-5779-4925-89b2-9c6b184a6689 event=http_request method=GET route=/salud status=200 duration_ms=184
+timestamp=2026-12-10T18:53:23.766-05:00 level=INFO logger=s.m.MaintenanceService request_id=none event=backup_completed file=stockflow-1796946803518-e2f8c151-b399-4e11-b62e-df3dfd919de7.zip bytes=7717
+timestamp=2026-12-10T18:53:39.064-05:00 level=INFO logger=s.m.MaintenanceService request_id=none event=backup_completed file=stockflow-1796946818787-61c608ee-7815-4ed3-96a1-aa80d3261820.zip bytes=7705
+timestamp=2026-12-10T18:53:54.360-05:00 level=INFO logger=s.m.MaintenanceService request_id=none event=backup_completed file=stockflow-1796946834098-bb7ae3fd-c7c3-4e23-973b-2dca59f42cce.zip bytes=7719
+timestamp=2026-12-10T18:54:09.624-05:00 level=INFO logger=s.m.MaintenanceService request_id=none event=backup_completed file=stockflow-1796946849376-c672d1ea-f85a-48b5-af46-8a170237f752.zip bytes=7703
+timestamp=2026-12-10T18:54:24.857-05:00 level=INFO logger=s.m.MaintenanceService request_id=none event=backup_completed file=stockflow-1796946864636-1629f732-a89e-4076-bcca-40cb38d971e4.zip bytes=7720
+timestamp=2026-12-10T18:54:40.136-05:00 level=INFO logger=s.m.MaintenanceService request_id=none event=backup_completed file=stockflow-1796946879877-a5bd6ce9-9d1e-4070-89fb-0f3f402f9f9e.zip bytes=7720
+timestamp=2026-12-10T18:54:41.627-05:00 level=INFO logger=s.monitoring.MonitoringHandler request_id=41f4d7b2-a528-49ff-b9cd-d87c67aee476 event=http_request method=GET route=/monitoreo status=303 duration_ms=5
+timestamp=2026-12-10T18:54:41.665-05:00 level=INFO logger=s.monitoring.MonitoringHandler request_id=641ab959-bcf8-4a3d-8f5b-e979809c3d16 event=http_request method=GET route=/login status=200 duration_ms=19
+timestamp=2026-12-10T18:54:48.881-05:00 level=INFO logger=s.monitoring.MonitoringHandler request_id=45899f40-91c8-47ae-b26d-7042c0bc0f4b event=http_request method=POST route=/login status=303 duration_ms=860
+timestamp=2026-12-10T18:54:49.909-05:00 level=INFO logger=s.monitoring.MonitoringHandler request_id=33302a9e-5fc8-48cd-9a21-92bb42c2dbfc event=http_request method=GET route=/ status=200 duration_ms=1011
+timestamp=2026-12-10T18:54:55.397-05:00 level=INFO logger=s.m.MaintenanceService request_id=none event=backup_completed file=stockflow-1796946895152-ddf25871-ae5d-4204-be4b-4d07676f4678.zip bytes=7706
+timestamp=2026-12-10T18:55:00.744-05:00 level=INFO logger=s.monitoring.MonitoringHandler request_id=7ea48cbb-e779-4413-8777-e04d8ccc55c3 event=http_request method=GET route=/monitoreo status=200 duration_ms=363
+timestamp=2026-12-10T18:55:10.665-05:00 level=INFO logger=s.m.MaintenanceService request_id=none event=backup_completed file=stockflow-1796946910414-ffb0ae3a-ee26-40d1-b552-66294314687c.zip bytes=7711
+timestamp=2026-12-10T18:55:25.908-05:00 level=INFO logger=s.m.MaintenanceService request_id=none event=backup_completed file=stockflow-1796946925685-18aa1c49-7b98-455b-a7cc-c95830e8bf08.zip bytes=7714
+timestamp=2026-12-10T18:55:41.171-05:00 level=INFO logger=s.m.MaintenanceService request_id=none event=backup_completed file=stockflow-1796946940930-6c822139-800f-4f35-aadf-4587f5384e2b.zip bytes=7724
+timestamp=2026-12-10T18:55:56.426-05:00 level=INFO logger=s.m.MaintenanceService request_id=none event=backup_completed file=stockflow-1796946956195-e92c18aa-bad8-4d5d-9be0-8c481a779b17.zip bytes=7711
+timestamp=2026-12-10T18:56:11.710-05:00 level=INFO logger=s.m.MaintenanceService request_id=none event=backup_completed file=stockflow-1796946971450-e6ded4c7-bebf-4056-92e5-1ba799fa683a.zip bytes=7719

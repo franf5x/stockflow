@@ -44,6 +44,9 @@ public final class JdbcStoreDao implements ReportDao {
     @Override public long transactions(long n,LocalDate from,LocalDate to,String cat,String code)throws Exception {
         try(var c=database.open()){return id(c,"SELECT COUNT(DISTINCT v.id) FROM venta v JOIN detalle_venta d ON d.venta_id=v.id JOIN producto p ON p.id=d.producto_id JOIN categoria ca ON ca.id=p.categoria_id WHERE v.negocio_id=? AND v.fecha BETWEEN ? AND ? AND (?='' OR ca.nombre=?) AND (?='' OR p.codigo=?)",n,from,to,cat,cat,code,code);}
     }
+    @Override public List<Map<String,String>> dailySales(long n,LocalDate from,LocalDate to,String cat,String code)throws Exception {
+        try(var c=database.open()){return rows(c,"SELECT v.fecha AS fecha,SUM(d.cantidad*d.precio) AS ventas,SUM(d.cantidad) AS unidades,COUNT(DISTINCT v.id) AS transacciones FROM venta v JOIN detalle_venta d ON d.venta_id=v.id AND d.negocio_id=v.negocio_id JOIN producto p ON p.id=d.producto_id AND p.negocio_id=v.negocio_id JOIN categoria ca ON ca.id=p.categoria_id WHERE v.negocio_id=? AND v.fecha BETWEEN ? AND ? AND (?='' OR ca.nombre=?) AND (?='' OR p.codigo=?) GROUP BY v.fecha ORDER BY v.fecha",n,from,to,cat,cat,code,code);}
+    }
     public boolean imported(long n,String hash)throws Exception {
         try(var c=database.open()){return id(c,"SELECT COUNT(*) FROM carga WHERE negocio_id=? AND huella=? AND estado='PROCESADA'",n,hash)>0;}
     }

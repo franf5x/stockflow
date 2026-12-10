@@ -1,0 +1,52 @@
+STOCKFLOW 1.0.0 — PROYECTO FINAL
+Java 17 o superior; aplicación web LOCAL para ventas e inventario con H2.
+
+INICIO RAPIDO
+1. Extrae todo el ZIP a una carpeta normal; no ejecutes dentro del ZIP.
+2. Ejecuta iniciar.cmd. Usa el JDK de NetBeans o JAVA_HOME.
+3. Abre http://127.0.0.1:8080 en tu navegador.
+4. Registra un negocio ficticio e ingresa. No hay cuentas preinstaladas.
+5. Carga productos-demo.csv y luego ventas-demo.csv.
+6. Comprueba ventas S/34.00, 10 unidades, 3 transacciones, inventario S/84.00,
+   2 productos críticos y 1 sin ventas. Para el gráfico usa 01/09/2026 a 03/09/2026.
+7. Ctrl+C en la consola detiene el servidor. No abras la misma base desde otro proceso.
+
+ENTORNO
+NetBeans: Open Project sobre esta carpeta (pom.xml). También puedes editar en
+VS Code. Las pantallas se usan en el navegador, no son formularios Swing.
+H2: archivo datos/stockflow.mv.db. administrar-bd.cmd abre H2 Console;
+detén StockFlow antes y usa jdbc:h2:./datos/stockflow, usuario sa, clave vacía.
+La consola y la aplicación son para un equipo local, no para publicar en Internet.
+
+CONSTRUCCION Y PRUEBAS
+construir-maven.cmd ejecuta verify y copia dependencias runtime a lib.
+Maven: mvn verify dependency:copy-dependencies -DincludeScope=runtime -DoutputDirectory=lib
+La primera compilación necesita acceso al repositorio Maven. El ZIP ejecutable
+ya incluye JAR y lib y no necesita descargar dependencias para iniciar.
+compilar.cmd es una alternativa sin Maven que recompila; no ejecuta pruebas.
+Resultados originales: documentacion/evidencias-final/maven-verify.txt y TEST-*.xml.
+Maven deploy publica artefactos a un repositorio; no significa iniciar un servidor web.
+
+MONITOREO Y RESPALDOS
+Menú Monitoreo para propietario; /salud para estado mínimo UP/DOWN.
+monitorear.cmd toma cinco muestras. Más opciones en documentacion/PLAN_MONITOREO.txt.
+El servidor programa un respaldo H2 consistente cada 24 horas mientras está abierto,
+con primera copia tras el intervalo y retención de siete copias en respaldos.
+Para demostrarlo rápido, desde esta carpeta con Java 17+:
+ java -Dstockflow.backup.seconds=15 -cp "stockflow-1.0.0.jar;lib/*" stockflow.App
+Revisa event=backup_completed en logs. Este intervalo de 15s es solo para ensayo.
+Mantenimiento y restauración: mantenimiento.txt; nunca se sobrescribe una base.
+
+LIMITES EXPLICABLES
+El inventario es la fotografía de la última carga; las ventas históricas no lo
+descuentan nuevamente. El indicador unidades vendidas/stock actual no sustituye
+rotación real, que necesita inventario promedio. Moneda PEN y unidad fijas.
+Ingreso: máximo cinco intentos por correo cada cinco minutos, incluso correctos.
+Sesión: 30 minutos absolutos. Datos y copias locales sin cifrado propio.
+No incluye facturación, compras automáticas, recuperación por correo ni HTTPS.
+
+GITHUB Y SUSTENTACION
+documentacion/GUIA_GITHUB_FINAL.txt explica la publicación con NetBeans.
+La carpeta completa conserva .git; el ZIP menor a 30 MB lo excluye. El paquete
+Repositorio_Git incluye historial y fuentes, pero requiere Maven para dependencias.
+Revisa código y guion y explica las decisiones con tus propias palabras.
