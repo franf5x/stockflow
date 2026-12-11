@@ -1,0 +1,188 @@
+INFORME FINAL — STOCKFLOW
+Sistema de analítica de ventas e inventario para pequeños comercios
+Curso Integrador I: Sistemas y Software
+Alumno: Pro Arquíñigo, Franco Eduardo
+Docente: Álamo Barreto, José Gabriel
+Sección: 91923 | Periodo: 2026-II
+Fecha de cierre: 10 de diciembre de 2026 | Versión: 1.0.0
+Nota de edición: conservar el encabezado y el pie de página originales de la plantilla Word. Este texto corresponde al contenido del informe; la numeración de títulos se aplicará en Word.
+
+## Introducción y continuidad
+StockFlow permite a pequeños comercios transformar archivos de productos y ventas en indicadores para revisar existencias y decidir reposiciones. El problema abordado es la dispersión de información en registros que requieren cálculos manuales y dificultan identificar productos críticos. La solución importa CSV, valida su contenido y presenta consultas, alertas y exportaciones desde un navegador local.
+
+Este informe continúa el APF3 preparado el 30 de octubre de 2026. La entrega final estaba planificada para el 04 de diciembre; el cierre real documentado corresponde al 10 de diciembre de 2026. Esta diferencia se registra como una desviación de seis días calendario, sin atribuir causas no documentadas. La versión final conserva Java, H2 y la arquitectura del avance, y agrega medidas verificables de seguridad, monitoreo y mantenimiento.
+
+La rúbrica final organiza la evaluación en pruebas y seguridad, despliegue, monitoreo, mantenimiento, construcción y sustentación. Sus referencias a avances del 60 %, 70 % y 80 % describen hitos académicos esperados; no constituyen evidencia de asistencia o entregas realizadas. Tampoco se atribuyen observaciones al docente sin un registro que las respalde. El informe se concentra en el producto y las evidencias disponibles al cierre.
+
+## Objetivos y alcance final
+### Objetivo general
+Consolidar un prototipo académico local de StockFlow que integre análisis comercial, validación de datos, pruebas automatizadas, despliegue reproducible, monitoreo y recuperación de información, manteniendo correspondencia entre el código y su documentación.
+
+### Objetivos específicos
+Verificar las reglas de carga y consulta; proteger autenticación, sesiones y operaciones según rol; construir la aplicación con Maven; registrar salud y rendimiento; automatizar respaldos y comprobar su restauración; y explicar los resultados mediante una demostración reproducible.
+
+### Límites del producto
+El sistema incluye registro del negocio, acceso de usuarios, importación CSV, dashboard, inventario, mínimos, alertas, reportes, filtros, historial y administración de cuentas. Excel es un formato adicional de salida; la entrada continúa siendo CSV. No incluye facturación electrónica, integración automática con POS, compras automáticas ni predicción con inteligencia artificial.
+
+La instalación es local, para un proceso Java y una base H2 persistente. Las ventas históricas no descuentan existencias: el inventario representa la última carga de productos. Los importes se presentan en PEN y la unidad permanece fija; RB10 no está completo como configuración monetaria por negocio. Estas decisiones evitan interpretar el prototipo como un sistema contable o una instalación de producción.
+
+## Arquitectura y construcción del producto
+### Distribución de responsabilidades
+La aplicación utiliza MVC y DAO. El navegador presenta formularios; Controller coordina las solicitudes; los servicios aplican reglas; JdbcStoreDao concentra el acceso JDBC; y H2 conserva los datos. App crea las dependencias e inicia el servidor HTTP embebido en 127.0.0.1. No se requiere un servidor de aplicaciones externo para este alcance.
+
+| Componente | Implementación | Responsabilidad |
+| Presentación | Views | Formularios, tablas, indicadores y gráfico diario |
+| Coordinación HTTP | Controller | Sesión, autorización, validación de solicitudes y respuestas |
+| Negocio | AccountService, ImportService, ReportService, StockPolicy | Cuentas, cargas, cálculos y condición de reposición |
+| Persistencia | Database, JdbcStoreDao, ReportDao | Conexiones, consultas y transacciones |
+| Seguridad | Passwords, Sessions, LoginThrottle | Derivación de claves, sesiones y límite de intentos |
+| Operación | Metrics, MonitoringHandler, MaintenanceService | Salud, tiempos, eventos y respaldos |
+
+Una carga recorre la vista, el controlador, ImportService y el DAO. La transacción confirma todas las filas válidas o revierte la operación; el rechazo se registra en el historial mediante una operación posterior. Así se evita presentar una carga parcialmente aplicada como exitosa. Las tablas principales continúan siendo negocio, usuario, categoria, producto, carga, venta y detalle_venta.
+
+### Buenas prácticas y evolución
+ReportService depende de ReportDao y puede probarse sin una base real mediante un doble de prueba. ReportExporter permite intercambiar CSV y XLSX. Esta separación facilita cambios y pruebas, aunque Controller y JdbcStoreDao todavía concentran varias operaciones. No se afirma una aplicación universal de todos los principios SOLID.
+
+Maven fija dependencias y versiones. H2 aporta persistencia; Apache Commons CSV interpreta archivos; Guava apoya validaciones y huellas; Apache POI genera Excel; Logback registra eventos; y JUnit automatiza verificaciones. Frente al APF3, se incorporan ordenación del inventario, gráfico diario, monitoreo y mantenimiento, además de correcciones de seguridad. Los binarios antiguos 0.3.0 no deben confundirse con la versión final 1.0.0.
+
+## Trazabilidad de requisitos y rúbrica
+### Requisitos funcionales
+La matriz describe la implementación inspeccionada y sus límites. “Implementado” indica una función presente y vinculada a las pruebas; no equivale a cobertura exhaustiva de todas las combinaciones posibles.
+
+| Código | Función | Estado al cierre y evidencia |
+| RF01 | Registro | Implementado: alta transaccional del negocio y propietario |
+| RF02 | Autenticación | Implementado: credenciales, usuario activo y sesión |
+| RF03 | Carga | Implementado mediante CSV; no importa XLSX |
+| RF04 | Estructura | Implementado: encabezados, tipos y datos obligatorios |
+| RF05 | Errores y duplicados | Implementado: rechazo y huella; informa el primer error detectado |
+| RF06 | Procesamiento | Implementado: confirmación o reversión completa |
+| RF07 | Ventas | Implementado: importes, unidades, transacciones y productos |
+| RF08 | Inventario | Parcial: existencias, valor, productos sin ventas y ordenación; rotación genuina pendiente |
+| RF09 | Mínimos | Implementado: actualización por producto y negocio |
+| RF10 | Alertas | Implementado: stock menor o igual al mínimo |
+| RF11 | Filtros | Implementado en la versión final: fecha, categoría, producto y gráfico diario |
+| RF12 | Exportación | Implementado mediante CSV; XLSX complementario |
+| RF13 | Historial | Implementado: archivo, usuario, estado, registros y detalle |
+| RF14 | Usuarios | Implementado: alta, cambio de rol y desactivación |
+
+RF08 requiere especial precisión. El cociente UNIDADES_VENDIDAS / STOCK_ACTUAL relaciona ventas del período con una fotografía actual. No utiliza inventario promedio y no representa rotación real o financiera. Cuando el stock es cero se muestra N/D. Completar ese requisito exige registrar existencias históricas y definir el indicador con su período; no basta cambiar la etiqueta.
+
+### Relación con la evaluación
+| Criterio final | Evidencia disponible | Aspecto pendiente o límite |
+| Pruebas y seguridad | JUnit, Surefire, revisión de código y pruebas HTTP | No es una auditoría externa |
+| Despliegue | POM, scripts Windows y ejecución local | Sin publicación remota |
+| Monitoreo | Logs, salud, métricas y muestreo PowerShell | Contadores del proceso, sin plataforma externa |
+| Mantenimiento | Programador Java, ZIP H2 y restauración protegida | Cron Unix solo documentado |
+| Construcción | Código organizado y matriz de catorce RF | RF08 parcial y RB10 limitado a PEN |
+| Sustentación | Guion y recorrido visual del producto | Dominio demostrado durante la exposición |
+
+## Pruebas de software y resultados
+### Estrategia de verificación
+Las pruebas unitarias comprueban reglas y cálculos aislados. Las pruebas de integración ejercitan H2, transacciones y separación por negocio. Las pruebas HTTP verifican solicitudes y respuestas del controlador. Las de mantenimiento utilizan archivos temporales y una base persistente para comprobar recuperación, no únicamente la existencia de un ZIP.
+
+El registro documentacion/evidencias-final/maven-verify.txt muestra BUILD SUCCESS el 10 de diciembre de 2026 (hora de Lima). La lectura de los once XML de documentacion/evidencias-final confirma 74 pruebas, cero fallos, cero errores y cero omitidas. Estos resultados corresponden a la ejecución final registrada; no se reutilizan las cifras del APF3 ni las ejecuciones intermedias.
+
+| Suite | Pruebas |
+| AccountSecurityTest | 4 |
+| CsvSecurityTest | 3 |
+| HttpSecurityTest | 14 |
+| IntegrationTest | 17 |
+| MaintenanceServiceTest | 5 |
+| MonitoringTest | 2 |
+| PerformanceTest | 1 |
+| ReportHistoryAndInventoryTest | 5 |
+| ReportServiceTest | 1 |
+| SecurityTest | 17 |
+| StockPolicyTest | 5 |
+| Total | 74 |
+
+### Rendimiento y recorrido visual
+La medición final comunicada para HTTP con H2 en disco y 10 000 registros obtuvo 5,117 segundos en importación y 2,491 segundos en generación y recepción del reporte HTML. Ambos valores están dentro de los objetivos locales de 30 segundos para cargas y 3 segundos para consultas. Es una sola ejecución: no mide pintado del navegador, usuarios concurrentes, percentiles ni capacidad sostenida.
+
+El recorrido visual final utilizó un comercio ficticio: registro, login, carga mediante área de texto de cuatro productos y cuatro filas de ventas, consulta del dashboard, filtro del 1 al 3 de septiembre, gráfico, ordenación de stock y monitoreo saludable. Las capturas se guardaron en documentacion/evidencias-final/dashboard.png, grafico.png, inventario.png y monitoreo.png. Este recorrido acredita esos pasos de interfaz; no corresponde a entrevistas ni a una evaluación de usabilidad con usuarios.
+
+Los valores de referencia son S/ 34 de ventas, 10 unidades, 3 transacciones, S/ 84 de inventario, 2 productos críticos y 1 sin ventas. Cuatro filas de venta representan tres transacciones porque V001 contiene dos productos. El stock ordenado ascendentemente es 0, 3, 12 y 20. Estos resultados permiten contrastar lo observado con los CSV suministrados.
+
+## Seguridad y correcciones finales
+### Controles implementados
+Passwords utiliza PBKDF2-HMAC-SHA256 con sal aleatoria, 120 000 iteraciones y resultado de 256 bits. La verificación rechaza entradas inválidas y registros corruptos. Se conserva la contraseña exacta, incluidos espacios exteriores, tanto al registrarla como al autenticarla, evitando inconsistencias por recorte.
+
+Sessions administra operaciones sincronizadas, vencimiento absoluto de treinta minutos y capacidad máxima de 10 000 sesiones. El token CSRF es independiente del identificador de sesión y se valida en los POST autenticados. La cookie incorpora HttpOnly y SameSite=Strict. El controlador acepta también el valor sid entre comillas que puede enviar Java CookieManager; la corrección permite verificar correctamente esos clientes HTTP.
+
+LoginThrottle admite cinco intentos por cinco minutos usando como clave la cuenta normalizada. Cuenta intentos permitidos antes de verificar credenciales, incluidos los exitosos. Este límite no equivale a un presupuesto por dirección IP ni protege por sí solo el registro público. Reiniciar el proceso elimina sesiones y presupuestos porque residen en memoria.
+
+### Datos, permisos y hallazgos residuales
+Las consultas parametrizadas separan SQL y valores. La autorización restringe operaciones por rol y negocio; un asesor tiene acceso de lectura y el propietario administra usuarios y monitoreo. Las vistas escapan HTML y las exportaciones CSV neutralizan prefijos de fórmula. El cuerpo de una solicitud está limitado a ocho millones de bytes. Se verifican métodos y Host; Origin se comprueba cuando está presente.
+
+Los errores inesperados producen un mensaje genérico; el registro técnico permite investigar sin exponer la excepción al usuario. Permanecen límites concretos: HTTP local sin TLS, base accesible según permisos del equipo, ausencia de un presupuesto independiente para registro y diferencias de trabajo entre cuentas existentes e inexistentes. No se realizó análisis de CVE ni pentest externo. Una eventual exposición remota requeriría revisar estos puntos antes de cambiar la dirección de escucha.
+
+## Despliegue local y prerrequisitos
+### Entorno requerido
+Se necesita JDK 17 o superior, Apache NetBeans ya instalado, Maven disponible y permisos de escritura en las carpetas de datos, registros y respaldos. El proyecto se abre desde outputs/ProyectoFinal/StockFlow mediante su pom.xml. Los scripts contemplan el JDK de NetBeans y JAVA_HOME; debe comprobarse que las rutas correspondan al equipo de ejecución.
+
+### Construcción y arranque
+construir-maven.cmd ejecuta verify y copia las dependencias de ejecución a lib. Si la construcción concluye correctamente, copia target/stockflow-1.0.0.jar a la raíz del proyecto. iniciar.cmd arranca stockflow.App con ese JAR y lib/*. El acceso habitual es http://127.0.0.1:8080; H2 utiliza jdbc:h2:./datos/stockflow.
+
+Maven verify recorre las fases anteriores y ejecuta las verificaciones configuradas. Maven deploy publica artefactos en un repositorio remoto; no significa iniciar el servidor web. Por ello, el despliegue demostrado consiste en construir, preparar dependencias, ejecutar y verificar salud en Windows. Véase [Maven: ciclo de construcción](https://maven.apache.org/guides/introduction/introduction-to-the-lifecycle.html).
+
+Para reproducir el cierre se conserva la salida de Maven, se inicia la aplicación y se consulta /salud antes de cargar datos. Si el puerto está ocupado, App admite otro puerto como argumento. Debe evitarse iniciar una segunda instancia contra la misma base embebida. Detener con Ctrl+C activa el cierre del servidor, los trabajadores y el programador de respaldos.
+
+## Monitoreo y respuesta operativa
+### Instrumentación disponible
+MonitoringHandler mide cada solicitud e incorpora un identificador de correlación mediante X-Request-ID. Logback escribe eventos con timestamp, nivel, clase, request_id y campos de operación. INFO registra funcionamiento normal; WARN, rechazos y respuestas 4xx; ERROR, respuestas 5xx y fallos operativos. No se registran cuerpos, cookies ni cadenas de consulta. La rotación de logs conserva un historial configurado de siete días.
+
+/salud comprueba la base mediante SELECT 1 y responde UP o DOWN. /monitoreo y /metricas requieren propietario. Las métricas incluyen solicitudes, errores 4xx y 5xx, media y máximo de duración, tiempo activo y memoria heap usada. Los contadores se reinician con el proceso y la media conjunta no sustituye una medición por operación.
+
+### Plan de seguimiento
+| Señal | Frecuencia propuesta | Acción |
+| Salud y acceso a H2 | Al iniciar y antes de la demostración | Revisar proceso, puerto y disponibilidad de base |
+| Errores 5xx | Ante cada incidencia | Correlacionar request_id y reproducir con datos de prueba |
+| Duración de consultas y cargas | Después de cambios relevantes | Comparar con objetivos locales de 3 y 30 segundos |
+| Respaldo reciente | Cada jornada de uso | Confirmar backup_completed y archivo válido |
+| Espacio y registros | Revisión semanal propuesta | Revisar crecimiento y retención |
+
+monitorear.ps1 toma por defecto cinco muestras de salud separadas por cinco segundos y guarda fecha, estado y latencia en un CSV de logs. Se trata de una herramienta local reproducible. No se afirma disponibilidad continua ni alertas automáticas externas; la revisión corresponde al responsable del prototipo.
+
+## Mantenimiento, respaldo y recuperación
+### Automatización real
+App utiliza por defecto la carpeta respaldos, configurable mediante stockflow.backup.dir. MaintenanceService emplea un programador Java con retraso fijo. El intervalo predeterminado es 86 400 segundos y la primera copia ocurre después de ese intervalo, no al arrancar. Después de cada ejecución espera nuevamente el intervalo. Solo funciona mientras el proceso permanece activo; una sesión diaria corta puede terminar antes del primer respaldo.
+
+Para la demostración se puede iniciar un proceso específico con -Dstockflow.backup.seconds=15. Esta opción acelera únicamente esa ejecución y no modifica el valor global del código. El programador y el respaldo fueron probados en Windows. Un ejemplo de cron para Unix es orientación de portabilidad y no una tarea ejecutada ni instalada; no debe presentarse como evidencia de un cron job funcional en este entorno.
+
+### Consistencia y retención
+backupNow utiliza BACKUP TO de H2 con una conexión a la base, en lugar de copiar directamente el archivo abierto. Produce primero un temporal .partial, valida su estructura ZIP y lo mueve al nombre final. La operación se apoya en el comando documentado por [H2: BACKUP](https://h2database.com/html/commands.html#backup).
+
+La retención conserva siete copias propias cuyo nombre coincide con el patrón stockflow, marca temporal y UUID. No significa siete días ni siete copias por negocio: cada archivo contiene la base compartida. No recorre subcarpetas ni elimina ZIP ajenos. Los fallos se registran y el programador intenta nuevamente en el siguiente intervalo.
+
+### Restauración sin sobrescritura
+restore exige un destino que no exista, incluso si una carpeta existente está vacía. Acepta un ZIP con una única entrada plana terminada en .mv.db; rechaza rutas internas, múltiples entradas y enlaces o puntos de redirección detectados en las rutas. Crea el archivo con CREATE_NEW y no sobrescribe la base original. La validación estructural no sustituye abrir la copia y comprobar sus datos.
+
+El procedimiento consiste en elegir un respaldo, restaurarlo en una carpeta nueva, abrir esa base con una ruta JDBC explícita y comprobar registros e indicadores. Solo después se decide usar la copia. MaintenanceCli añade IFEXISTS=TRUE al respaldo manual para evitar crear una base vacía por error de ruta. Para ejecutarlo contra H2 embebido desde otro proceso, se detiene previamente la aplicación; el respaldo programado funciona dentro del proceso activo. No existe una ruta HTTP de mantenimiento ni transferencia a un servidor remoto.
+
+Además de JUnit, se ejecutó maintenance.ps1 para restaurar una copia real de la instancia de demostración en un destino nuevo. Se verificaron cuatro productos, tres transacciones y S/ 34,00 de ventas. El script de monitoreo registró tres muestras UP con el servidor activo y una muestra DOWN tras detenerlo. Estas evidencias se incluyen en documentacion/evidencias-final.
+
+Las cinco pruebas de mantenimiento comprueban datos confirmados restaurados, exclusión de cambios sin confirmar, rechazo de sobrescritura, retención de siete copias, archivos ajenos preservados, ZIP inválidos, programación y limpieza de fallos. Mantener una copia local permite recuperar errores de la aplicación, pero no asegura recuperación ante pérdida física del mismo disco.
+
+## Control de versiones y guía de publicación
+La referencia del commit de implementación final es 35e4e4e668ffbf4bebc3206474731115b8931561. GitHub todavía no está publicado. El usuario solicitó orientación para realizar ese paso; esta situación no impide documentar la construcción y validación locales.
+
+La guía propuesta es abrir el proyecto en NetBeans, revisar el estado y las diferencias de Git, seleccionar código, pruebas, POM y documentación, y excluir datos personales, respaldos, registros y archivos generados. Si no existe repositorio local, inicializarlo; si existe, conservar su historial. Crear un commit con un mensaje descriptivo y copiar su identificador al informe.
+
+Posteriormente, crear el repositorio elegido en GitHub, configurar su remoto, autenticar la cuenta y publicar la rama. Finalmente, verificar en la web que el commit y los archivos sean visibles antes de incorporar una URL como evidencia. No se debe inventar una dirección ni tratar un commit local como prueba de publicación. El flujo de revisión, commit y push se describe en [Git en Apache NetBeans](https://netbeans.apache.org/tutorial/main/kb/docs/ide/git/).
+
+## Cierre y conclusiones
+StockFlow integra un flujo verificable desde CSV hasta indicadores y alertas. La ejecución final registra 74 pruebas satisfactorias y el recorrido visual confirma los valores del conjunto de demostración. Los tiempos locales observados cumplen los objetivos planteados para esa ejecución. El producto incorpora registro de eventos, consulta de salud y recuperación probada, ampliando el alcance operativo del APF3.
+
+El cierre no equivale a cumplimiento del 100 %: permanece pendiente la rotación genuina de RF08 y la configuración monetaria de RB10. Las prioridades siguientes son registrar inventario histórico, completar esa configuración, publicar el repositorio siguiendo la guía y ampliar mediciones si cambia el volumen o el entorno. Antes de un uso remoto se requeriría una evaluación específica de seguridad y operación.
+
+Nota de autoría: la preparación del código y de la documentación contó con asistencia de IA; el estudiante debe revisar, comprender y poder explicar las decisiones, pruebas y límites presentados.
+
+## Referencias
+Universidad Tecnológica del Perú. Rúbrica Proyecto Final, documento DOCX suministrado para el Curso Integrador I: Sistemas y Software; material académico proporcionado por el estudiante.
+StockFlow. APF3, preparado el 30 de octubre de 2026; documentación y fuente local de continuidad.
+StockFlow. Código final 1.0.0, pom.xml, scripts Windows, src/main y src/test; revisión del 10 de diciembre de 2026.
+StockFlow. documentacion/evidencias-final/maven-verify.txt y once archivos TEST-*.xml de documentacion/evidencias-final; ejecución final del 10 de diciembre de 2026.
+StockFlow. Capturas del recorrido visual en documentacion/evidencias-final: dashboard.png, grafico.png, inventario.png y monitoreo.png.
+H2 Database Engine. Commands, BACKUP. https://h2database.com/html/commands.html#backup
+Apache Maven. Introduction to the Build Lifecycle. https://maven.apache.org/guides/introduction/introduction-to-the-lifecycle.html
+Apache NetBeans. Using Git in Apache NetBeans. https://netbeans.apache.org/tutorial/main/kb/docs/ide/git/
